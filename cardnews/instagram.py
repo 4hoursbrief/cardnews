@@ -6,8 +6,14 @@ import time
 
 import requests
 
-API_VER = os.environ.get("IG_API_VERSION", "v26.0")
-BASE = f"https://graph.instagram.com/{API_VER}"
+API_VER = os.environ.get("IG_API_VERSION", "v25.0")
+
+
+def _base() -> str:
+    # Instagram 로그인 토큰(IG...)은 graph.instagram.com,
+    # 비즈니스 포트폴리오/Facebook 로그인 토큰(EAA...)은 graph.facebook.com
+    host = "graph.instagram.com" if _token().startswith("IG") else "graph.facebook.com"
+    return f"https://{host}/{API_VER}"
 
 
 def _token() -> str:
@@ -29,12 +35,12 @@ def _check(r: requests.Response) -> dict:
 
 def _post(path: str, params: dict) -> dict:
     params = {**params, "access_token": _token()}
-    return _check(requests.post(f"{BASE}/{path}", data=params, timeout=60))
+    return _check(requests.post(f"{_base()}/{path}", data=params, timeout=60))
 
 
 def _get(path: str, params: dict) -> dict:
     params = {**params, "access_token": _token()}
-    return _check(requests.get(f"{BASE}/{path}", params=params, timeout=60))
+    return _check(requests.get(f"{_base()}/{path}", params=params, timeout=60))
 
 
 def _wait_ready(container_id: str, tries: int = 20) -> None:
@@ -76,10 +82,14 @@ def publish_carousel(image_urls: list[str], caption: str) -> str:
 
 
 def whoami() -> dict:
-    return _get("me", {"fields": "user_id,username,account_type"})
+    if _token().startswith("IG"):
+        return _get("me", {"fields": "user_id,username,account_type"})
+    return _get(os.environ["IG_USER_ID"], {"fields": "id,username"})
 
 
 def refresh_token() -> str:
+    if not _token().startswith("IG"):
+        return ""  # 시스템 사용자 토큰은 만료되지 않아 갱신 불필요
     r = requests.get(
         "https://graph.instagram.com/refresh_access_token",
         params={"grant_type": "ig_refresh_token", "access_token": _token()},
