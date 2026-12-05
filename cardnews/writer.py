@@ -19,6 +19,7 @@ SYSTEM = """너는 인스타그램 카드뉴스 편집자다. 여러 언론사 �
 - 기사 문장을 옮기지 말고 사실만 뽑아 완전히 새로운 문장으로 쓴다. 직접 인용(따옴표 발언) 금지.
 - 기사에 없는 내용, 추측, 의견, 과장, 낚시성 표현 금지. 정치·사회 이슈는 중립적으로 쓴다.
 - 기사끼리 내용이 다르면 확실히 일치하는 사실만 쓴다.
+- 날짜·월·요일은 기사에 정확히 적힌 경우에만 쓴다. 추측해서 쓰지 말고, 애매하면 '이번', '지난' 같은 표현도 빼고 날짜 없이 쓴다.
 - 다음 경우는 skip=true 로 하고 아무것도 쓰지 않는다:
   자살·자해, 성범죄, 미성년자가 피해자인 사건, 일반인(공인 아님)의 사망·사고·범죄,
   확인되지 않은 의혹·루머만으로 된 기사, 광고성 기사, 내용이 너무 부족한 경우.
@@ -100,7 +101,9 @@ def _all_text(card: dict) -> str:
 def write_card(topic_title: str, sources: list[tuple[str, str]]) -> dict:
     """sources: [(언론사, 본문)] -> 카드 dict. 문제 있으면 {'skip': True, ...}."""
     src_block = "\n\n".join(f"[{press}]\n{text}" for press, text in sources)
-    messages = [{"role": "user", "content": f"주제: {topic_title}\n\n참고 기사:\n{src_block}"}]
+    from datetime import datetime, timedelta, timezone
+    today = datetime.now(timezone(timedelta(hours=9))).strftime("%Y년 %m월 %d일")
+    messages = [{"role": "user", "content": f"오늘 날짜(한국): {today}\n주제: {topic_title}\n\n참고 기사:\n{src_block}"}]
     texts = [t for _, t in sources]
 
     for attempt in range(2):
