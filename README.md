@@ -29,14 +29,21 @@
 
 > 메뉴 이름은 앱 버전에 따라 조금 다를 수 있습니다.
 
-## 2. Meta 개발자 앱 만들고 토큰 받기
+## 2. Meta 개발자 앱 만들고 토큰 받기 (이 저장소는 설정 완료)
 
-1. https://developers.facebook.com 에서 로그인하고 **앱 만들기**를 누릅니다.
-2. 사용 사례로 **Instagram API**(Instagram 로그인 방식)를 고릅니다.
-3. 앱 설정의 **역할(Roles)**에서 내 인스타 계정을 **Instagram 테스터**로 추가합니다. 그다음 인스타 앱(또는 웹)의 설정 → 앱 및 웹사이트에서 초대를 수락합니다.
-4. Instagram API 설정 화면에서 내 계정의 **액세스 토큰을 생성**합니다. 이때 권한에 `instagram_business_basic`과 `instagram_business_content_publish`가 포함되어야 합니다. 같은 화면에 표시되는 **Instagram 사용자 ID**도 적어 둡니다.
+새로 만든 Meta 앱에서는 예전의 "Instagram 로그인 방식"을 쓸 수 없어서, **비즈니스 포트폴리오를 통하는 통합 로그인 방식**을 씁니다.
 
-> 내 계정에만 올린다면 앱 심사 없이 개발 모드로 쓸 수 있습니다. Meta 화면 구성은 자주 바뀌니, 막히면 그 단계 화면을 캡처해서 물어보세요.
+1. https://developers.facebook.com 에 Facebook 계정으로 로그인하고 개발자 등록을 마칩니다.
+2. **앱 만들기** → 이용 사례 **"Instagram에서 메시지 및 콘텐츠 관리"**를 고릅니다.
+3. 이용 사례 맞춤 설정 → **API setup with Unified login**에서 비즈니스 포트폴리오를 연결합니다. 이 저장소는 카드뉴스 전용 포트폴리오 **"4시간브리핑"**을 새로 만들어 연결했습니다.
+4. 비즈니스 설정(Meta Business Suite) → **계정 → Instagram 프로필**에서 인스타 계정을 포트폴리오에 추가합니다.
+5. **1. 앱 구성**에서 **새로운 구성 만들기**(템플릿으로 만들기)를 누릅니다.
+6. **2. 액세스 토큰 생성** → **계정 추가**로 인스타 계정을 **Instagram 테스터**로 추가합니다. 그다음 instagram.com → 설정 → **앱 및 웹사이트 → 테스터 초대**에서 수락합니다(휴대폰 앱엔 이 메뉴가 잘 안 보임).
+7. 같은 칸의 **토큰 생성**을 직접 눌러 토큰을 복사합니다. 계정 이름 아래 숫자가 **Instagram 사용자 ID**입니다.
+
+> - 토큰은 **공개 계정**만 만들 수 있습니다.
+> - 이 방식의 토큰(EAA로 시작)은 **만료되지 않는** 시스템 사용자 토큰이라 갱신할 필요가 없습니다.
+> - 내 계정에만 올린다면 앱 검수 없이 쓸 수 있습니다. Meta 화면 구성은 자주 바뀌니, 막히면 그 단계 화면을 캡처해서 물어보세요.
 
 ## 3. GitHub 저장소 만들기
 
@@ -48,8 +55,9 @@
 | `CLAUDE_CODE_OAUTH_TOKEN` | **Pro 구독으로 쓸 때.** 내 PC에 Claude Code를 설치하고 터미널에서 `claude setup-token`을 실행하면 나오는 토큰 (아래 참고) |
 | `ANTHROPIC_API_KEY` | (구독 대신 API로 쓸 때만) Claude API 키. 둘 다 있으면 구독 토큰을 먼저 씁니다. |
 | `IG_ACCESS_TOKEN` | 2단계에서 받은 인스타 토큰 |
-| `IG_USER_ID` | 2단계에서 적어 둔 인스타 사용자 ID |
-| `GH_PAT` | (토큰 자동 갱신용) GitHub → Settings → Developer settings → Fine-grained token. 이 저장소만 선택하고 **Secrets: Read and write** 권한을 줍니다. |
+| `IG_USER_ID` | 2단계에서 확인한 인스타 사용자 ID |
+
+> 현재 이 저장소에는 `CLAUDE_CODE_OAUTH_TOKEN`, `IG_ACCESS_TOKEN`, `IG_USER_ID` 세 개가 등록되어 있습니다.
 
 > 키와 토큰은 코드나 파일에 적지 말고 Secrets에만 넣으세요.
 
@@ -67,7 +75,8 @@
    이미지까지만 만들고 인스타에는 올리지 않습니다. 결과는 `posts/` 폴더에서 확인하세요.
 2. 결과가 괜찮으면 `dry_run = false`로 한 번 더 실행해서 실제 게시가 되는지 확인합니다.
 3. 그다음부터는 **4시간마다 자동으로 게시**됩니다. 한국시간 기준 1·5·9·13·17·21시 무렵이고, GitHub 사정에 따라 조금 늦을 수 있습니다.
-4. **인스타 토큰 자동 갱신** 워크플로도 한 번 직접 실행해서 성공하는지 확인하세요. 장기 토큰은 60일이면 만료되는데, 이 워크플로가 매주 갱신해 줍니다.
+
+> **인스타 토큰 자동 갱신** 워크플로는 예전 Instagram 로그인 방식 토큰(IG로 시작, 60일 만료)용이라 지금은 쓰지 않습니다. 자동 실행도 꺼져 있습니다. 나중에 그 방식 토큰으로 바꾸면 `GH_PAT` Secret을 추가하고 직접 실행하면 됩니다.
 
 ### 자동 게시를 잠시 멈추고 싶을 때
 - Actions → 카드뉴스 자동 발행 → 오른쪽 `...` → **Disable workflow**
@@ -78,7 +87,8 @@
 | 증상 | 확인할 것 |
 |---|---|
 | "랭킹 페이지에서 기사를 찾지 못했습니다" | 네이버 화면 구조가 바뀐 경우입니다. `cardnews/naver.py`의 `parse_ranking` 선택자를 고쳐야 합니다. |
-| 인스타 API 오류 (토큰) | 토큰이 만료되었을 수 있습니다. 새로 받아 `IG_ACCESS_TOKEN`을 다시 등록하세요. |
+| 인스타 API 오류 (토큰) | 토큰이 취소되었을 수 있습니다(비밀번호 변경, 앱·테스터 권한 해제 등). 2단계 7번처럼 토큰을 새로 만들어 `IG_ACCESS_TOKEN`을 다시 등록하세요. |
+| `claude CLI 실패` | Pro 사용 한도를 다 썼거나 구독 토큰이 만료된 경우입니다. 한도가 풀리면 다음 회차에 다시 실행됩니다. 토큰 문제라면 `claude setup-token`을 다시 실행해 `CLAUDE_CODE_OAUTH_TOKEN`을 다시 등록하세요. |
 | 인스타 API 오류 (image_url) | 저장소가 Public인지 확인하세요. |
 | 매번 "이전에 게시하지 못한 카드가 있어…" | 게시에 실패한 카드가 남아 있는 경우입니다. 원인을 해결하면 다음 회차에 다시 올라갑니다. 그 카드를 버리려면 `state/pending.json`을 지우세요. |
 | 한글이 네모로 나옴 | 워크플로의 `fonts-noto-cjk` 설치 단계가 실패했는지 확인하세요. |
@@ -90,7 +100,7 @@ main.py                    실행 파일 (generate / publish / whoami / refresh-
 cardnews/naver.py          랭킹 수집, 주제 묶기, 본문 읽기
 cardnews/writer.py         Claude로 문구 작성 + 원문 베끼기 검사
 cardnews/render.py         카드 디자인(HTML/CSS)과 이미지 생성
-cardnews/instagram.py      인스타 캐러셀 게시, 토큰 갱신
+cardnews/instagram.py      인스타 캐러셀 게시 (토큰 종류에 맞춰 graph.facebook.com / graph.instagram.com 자동 선택)
 state/posted.json          게시 기록 (중복 방지)
 posts/                     생성된 이미지
 .github/workflows/         자동 실행 설정
