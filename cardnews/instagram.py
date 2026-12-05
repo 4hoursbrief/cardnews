@@ -1,0 +1,88 @@
+"""Instagram API (Instagram 로그인 방식)로 캐러셀 게시."""
+from __future__ import annotations
+
+import os
+import time
+
+import requests
+
+API_VER = os.environ.get("IG_API_VERSION", "v26.0")
+BASE = f"https://graph.instagram.com/{API_VER}"
+
+
+def _token() -> str:
+    return os.environ["IG_ACCESS_TOKEN"]
+
+
+def _check(r: requests.Response) -> dict:
+    try:
+        data = r.json()
+    except ValueError:
+        r.raise_for_status()
+        raise
+    if r.status_code >= 400 or "error" in data:
+        err = data.get("error", {})
+        # 토큰이 로그에 찍히지 않도록 메시지만 남김
+        raise RuntimeError(f"Instagram API 오류 {r.status_code}: {err.get('message', data)}")
+    return data
+
+
+def _post(path: str, params: dict) -> dict:
+    params = {**params, "access_token": _token()}
+    return _check(requests.post(f"{BASE}/{path}", data=params, timeout=60))
+
+
+def _get(path: str, params: dict) -> dict:
+    params = {**params, "access_token": _token()}
+    return _check(requests.get(f"{BASE}/{path}", params=params, timeout=60))
+
+
+def _wait_ready(container_id: str, tries: int = 20) -> None:
+    for _ in range(tries):
+        st = _get(container_id, {"fields": "status_code"}).get("status_code")
+        if st == "FINISHED":
+            return
+        if st in ("ERROR", "EXPIRED"):
+            raise RuntimeError(f"컨테이너 {container_id} 처리 실패: {st}")
+        time.sleep(5)
+    raise RuntimeError(f"컨테이너 {container_id} 처리 시간 초과")
+
+
+def publish_carousel(image_urls: list[str], caption: str) -> str:
+    if not 2 <= len(image_urls) <= 10:
+        raise ValueError("캐러셀은 이미지 2~10장이어야 합니다.")
+    user = os.environ["IG_USER_ID"]
+
+    children = []
+    for url in image_urls:
+        c = _post(f"{user}/media", {"image_url": url, "is_carousel_item": "true"})
+        children.append(c["id"])
+    for cid in children:
+        _wait_ready(cid)
+
+    params = {"media_type": "CAROUSEL", "children": ",".join(children), "caption": caption}
+    if os.environ.get("IG_AI_LABEL", "true").lower() == "true":
+        try:
+            carousel = _post(f"{user}/media", {**params, "is_ai_generated": "true"})
+        except RuntimeError as e:
+            print(f"AI 표시 옵션이 거부되어 빼고 다시 시도합니다: {e}")
+            carousel = _post(f"{user}/media", params)
+    else:
+        carousel = _post(f"{user}/media", params)
+
+    _wait_ready(carousel["id"])
+    res = _post(f"{user}/media_publish", {"creation_id": carousel["id"]})
+    return res["id"]
+
+
+def whoami() -> dict:
+    return _get("me", {"fields": "user_id,username,account_type"})
+
+
+def refresh_token() -> str:
+    r = requests.get(
+        "https://graph.instagram.com/refresh_access_token",
+        params={"grant_type": "ig_refresh_token", "access_token": _token()},
+        timeout=60,
+    )
+    return _check(r)["access_token"]
