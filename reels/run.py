@@ -1,6 +1,7 @@
 """쿠팡 파트너스 릴스 자동화.
 
 python reels/run.py generate   # 상품 고르기 -> 대본·본문 -> 30초 영상 -> 링크 페이지 (reels/out/)
+python reels/run.py page       # 지금까지 올린 상품으로 링크 페이지만 만들기
 python reels/run.py publish    # 인스타그램에 릴스 게시 후 기록 저장
 """
 from __future__ import annotations
@@ -209,14 +210,14 @@ def build_page(items: list[dict]) -> None:
         f'<li><a href="{e(i["link"], True)}" rel="sponsored noopener" target="_blank"><b>{i["no"]}</b><span><strong>{e(i["theme_name"])}</strong>{e(i["name"])}</span></a></li>'
         for i in sorted(items, key=lambda x: -x["no"])[:60])
     (site / "index.html").write_text(f"""<!doctype html><html lang="ko"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>릴스에 나온 제품</title><style>
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>릴스에 나온 제품</title><style>
 *{{box-sizing:border-box;margin:0}}body{{background:#123A35;color:#FFF8E7;font-family:system-ui,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;word-break:keep-all}}
 main{{max-width:560px;margin:auto;padding:24px 18px 60px}}.ad{{background:#FFD34E;color:#123A35;border-radius:10px;padding:14px 16px;font-size:17px;font-weight:700;line-height:1.5}}
 h1{{font-size:30px;margin:30px 0 6px;letter-spacing:-.03em}}p{{font-size:18px;line-height:1.55;color:#BFDCD3}}ul{{list-style:none;padding:0;margin-top:22px}}
 a{{display:flex;gap:16px;align-items:center;background:#FFF8E7;color:#123A35;text-decoration:none;border-radius:12px;padding:16px;margin-bottom:12px;min-height:76px}}
 a:focus-visible{{outline:4px solid #FFD34E;outline-offset:3px}}b{{font-size:26px;min-width:52px;text-align:center}}span{{font-size:16px;line-height:1.45;min-width:0;overflow-wrap:anywhere}}strong{{display:block;font-size:21px}}
 </style></head><body><main><div class="ad">광고 · 이 페이지는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</div>
-<h1>릴스에 나온 제품</h1><p>본문에 적힌 번호를 찾아 누르면 쿠팡으로 이동해요. 가격과 옵션은 바뀔 수 있어요.</p><ul>{rows}</ul></main></body></html>""", "utf-8")
+<h1>릴스에 나온 제품</h1><p>본문에 적힌 번호를 찾아 누르면 쿠팡으로 이동해요. 가격과 옵션은 바뀔 수 있어요.</p>{f'<ul>{rows}</ul>' if rows else '<p>첫 제품을 준비하고 있어요.</p>'}</main></body></html>""", "utf-8")
 
 
 # ---------- 실행 ----------
@@ -286,9 +287,15 @@ def cmd_publish() -> None:
     video = OUT / "reel.mp4"
     if not job["caption"].startswith(AD):
         raise SystemExit("본문 첫 줄에 광고 문구가 없어 게시하지 않습니다.")
-    if PAGE_URL:
+    if not PAGE_URL:
+        raise SystemExit("LINK_PAGE_URL 이 없어 게시하지 않습니다.")
+    else:
         for _ in range(12):
-            r = requests.get(PAGE_URL, params={"t": time.time()}, timeout=30)
+            try:
+                r = requests.get(PAGE_URL, params={"t": time.time()}, timeout=30)
+            except requests.RequestException:
+                time.sleep(10)
+                continue
             if r.ok and html.escape(job["link"], True) in r.text:
                 break
             time.sleep(10)
@@ -322,4 +329,4 @@ def cmd_publish() -> None:
 
 
 if __name__ == "__main__":
-    {"generate": cmd_generate, "publish": cmd_publish}.get(sys.argv[1] if len(sys.argv) > 1 else "", lambda: sys.exit(__doc__))()
+    {"generate": cmd_generate, "publish": cmd_publish, "page": lambda: build_page(load())}.get(sys.argv[1] if len(sys.argv) > 1 else "", lambda: sys.exit(__doc__))()

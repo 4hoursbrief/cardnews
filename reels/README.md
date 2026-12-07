@@ -14,6 +14,9 @@
 |---|---|---|
 | Secret | `COUPANG_ACCESS_KEY` | 쿠팡 파트너스 → 파트너스 API의 Access Key |
 | Secret | `COUPANG_SECRET_KEY` | 같은 화면의 Secret Key |
+| Secret | `CLOUDFLARE_API_TOKEN` | Cloudflare API 토큰 (권한: Account → Cloudflare Pages → Edit) |
+| Secret | `CLOUDFLARE_ACCOUNT_ID` | Cloudflare 계정 ID |
+| Variable (선택) | `PAGES_PROJECT`, `LINK_PAGE_URL` | 링크 페이지 이름과 주소. 기본은 `4hoursbrief`, `https://4hoursbrief.pages.dev/` |
 | Variable | `REELS_ENABLED` | `true`면 예약 게시를 함. 다른 값이거나 없으면 멈춤 |
 
 `CLAUDE_CODE_OAUTH_TOKEN`, `IG_ACCESS_TOKEN`, `IG_USER_ID`는 카드뉴스와 같은 것을 씁니다. 키는 파일에 적지 마세요.
@@ -28,7 +31,7 @@ Variable `REELS_ENABLED`를 `false`로 바꾸면 릴스만 멈춥니다. 카드�
 - 직전 릴스가 올라간 지 2시간이 안 되었을 때
 
 ## 시험 실행
-Actions → 쿠팡 릴스 자동 발행 → Run workflow. `dry_run = true`면 게시하지 않고 결과만 Artifacts에 남깁니다.
+Actions → 쿠팡 릴스 자동 발행 → Run workflow. `mode`를 고릅니다: `test`는 게시하지 않고 결과만 Artifacts에 남기고, `page`는 링크 페이지만 올리고, `publish`는 실제로 게시합니다.
 
 ## 파일
 `themes.py` 주제 18개(검색어·그림·기본 자막), `engine.html` 애니메이션, `sound.py` 배경음, `run.py` 실행, `state/reels.json` 게시 기록
