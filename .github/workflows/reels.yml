@@ -1,0 +1,115 @@
+name: 쿠팡 릴스 자동 발행
+
+on:
+  schedule:
+    # 카드뉴스(7 */4)보다 2시간 뒤. 한국시간 3·7·11·15·19·23시 무렵
+    - cron: "7 2,6,10,14,18,22 * * *"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "test=영상만 만들기, page=링크 페이지만 올리기, publish=실제 게시"
+        default: "test"
+        type: choice
+        options: ["test", "page", "publish"]
+      use_ready:
+        description: "false면 미리 만든 릴스 대신 쿠팡에서 새 상품을 골라 만듦"
+        default: "true"
+        type: choice
+        options: ["true", "false"]
+
+permissions:
+  contents: write
+
+# 카드뉴스와 같은 그룹: 동시에 실행되어 기록이 꼬이지 않게 함
+concurrency:
+  group: cardnews
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # REELS_ENABLED 변수를 true로 만들기 전에는 예약 실행을 하지 않음
+    if: github.event_name == 'workflow_dispatch' || vars.REELS_ENABLED == 'true'
+    env:
+      TZ: Asia/Seoul
+      MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.mode || 'publish' }}
+      PAGES_PROJECT: ${{ vars.PAGES_PROJECT || '4hoursbrief' }}
+      LINK_PAGE_URL: ${{ vars.LINK_PAGE_URL || 'https://4hoursbrief.pages.dev/' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 설치
+        if: env.MODE != 'page'
+        run: |
+          pip install -r reels/requirements.txt
+          python -m playwright install --with-deps chromium
+          sudo apt-get install -y fonts-noto-cjk fonts-noto-cjk-extra ffmpeg >/dev/null
+          npm install -g @anthropic-ai/claude-code
+
+      - name: 릴스 만들기
+        id: gen
+        if: env.MODE != 'page'
+        env:
+          COUPANG_ACCESS_KEY: ${{ secrets.COUPANG_ACCESS_KEY }}
+          COUPANG_SECRET_KEY: ${{ secrets.COUPANG_SECRET_KEY }}
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          CLAUDE_CLI_MODEL: ${{ vars.CLAUDE_CLI_MODEL }}
+          USE_READY: ${{ github.event_name == 'workflow_dispatch' && inputs.use_ready || 'true' }}
+          MIN_GAP: ${{ github.event_name == 'schedule' }}
+        run: python reels/run.py generate
+
+      - name: 링크 페이지만 만들기
+        if: env.MODE == 'page'
+        run: |
+          pip install requests
+          python reels/run.py page
+
+      - name: 시험 결과 보관
+        if: steps.gen.outputs.made == 'true' && env.MODE == 'test'
+        uses: actions/upload-artifact@v4
+        with:
+          name: reel
+          path: |
+            reels/out/reel.mp4
+            reels/out/job.json
+            reels/out/site
+          retention-days: 7
+
+      - name: 링크 페이지 공개 (Cloudflare Pages)
+        if: env.MODE == 'page' || (steps.gen.outputs.made == 'true' && env.MODE == 'publish')
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ "$MODE" = "page" ]; then
+            npx --yes wrangler@4 pages project create "$PAGES_PROJECT" --production-branch main || echo "이미 있는 프로젝트"
+            npx --yes wrangler@4 pages project list
+          fi
+          cp -r reels/out/site "$RUNNER_TEMP/site" && cd "$RUNNER_TEMP"
+          npx --yes wrangler@4 pages deploy site --project-name "$PAGES_PROJECT" --branch main --commit-message "links" --commit-dirty=true
+
+      - name: 인스타그램 게시
+        if: steps.gen.outputs.made == 'true' && env.MODE == 'publish'
+        env:
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+        run: python reels/run.py publish
+
+      - name: 게시 기록 저장
+        if: always() && env.MODE == 'publish'
+        run: |
+          git config user.name "cardnews-bot"
+          git config user.email "cardnews-bot@users.noreply.github.com"
+          git add state/reels.json 2>/dev/null || true
+          if ! git diff --cached --quiet; then
+            git commit -m "릴스 게시 기록 $(date +'%Y-%m-%d %H:%M')"
+            for i in 1 2 3; do git pull --rebase && git push && exit 0; sleep 5; done
+            exit 1
+          fi
