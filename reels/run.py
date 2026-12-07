@@ -47,7 +47,7 @@ def load() -> list[dict]:
 
 # ---------- 쿠팡 ----------
 def coupang_search(keyword: str) -> list[dict]:
-    """검색 API는 호출 한도가 작아서 한 번 실행에 최대 3번만 부름."""
+    """검색 API는 호출 한도가 작아서 한 번 실행에 최대 6번만 부름."""
     path = "/v2/providers/affiliate_open_api/apis/openapi/v1/products/search"
     query = f"keyword={quote(keyword)}&limit=10"
     date = datetime.now(timezone.utc).strftime("%y%m%dT%H%M%SZ")
@@ -76,7 +76,8 @@ def pick_product(items: list[dict], theme: dict, used: set[str]) -> dict | None:
         name = re.sub(r"\s+", " ", str(p.get("productName", ""))).strip()
         price = float(p.get("productPrice") or 0)
         flat = name.replace(" ", "")
-        if (str(p.get("productId")) in used or not any(m.replace(" ", "") in flat for m in theme["must"])
+        if (str(p.get("productId")) in used or not all(any(m.replace(" ", "") in flat for m in g) for g in theme["must"])
+                or any(w in flat for w in theme["no"])
                 or any(w in flat for w in BLOCK) or not 2000 <= price <= 80000 or not ok_link(p.get("productUrl", ""))):
             continue
         good.append((not p.get("isRocket"), p.get("rank") or 99, {"id": str(p["productId"]), "name": name[:90], "link": p["productUrl"]}))
@@ -252,7 +253,7 @@ def cmd_generate() -> None:
         if not (os.environ.get("COUPANG_ACCESS_KEY") and os.environ.get("COUPANG_SECRET_KEY")):
             print("::warning::COUPANG_ACCESS_KEY, COUPANG_SECRET_KEY 가 없어 새 릴스를 만들지 않았습니다.")
             return
-        for theme in next_theme(history)[:3]:
+        for theme in next_theme(history)[:6]:
             product = pick_product(coupang_search(theme["query"]), theme, used)
             if product:
                 break
