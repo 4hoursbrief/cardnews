@@ -1,0 +1,34 @@
+# 쿠팡 파트너스 릴스 자동 발행
+
+카드뉴스가 올라가고 2시간 뒤(한국시간 3·7·11·15·19·23시 무렵) 30초 릴스를 만들어 올립니다. 카드뉴스 코드와는 따로 움직입니다.
+
+```
+쿠팡 API로 새 상품 고르기 → Claude가 자막·본문 작성(금지어 검사) → 30초 영상 → 링크 페이지 갱신 → 인스타 게시
+```
+
+`reels/ready/`의 미리 만든 3편을 먼저 올리고, 그다음부터 새로 만듭니다.
+
+## 설정 (Settings → Secrets and variables → Actions)
+
+| 종류 | 이름 | 값 |
+|---|---|---|
+| Secret | `COUPANG_ACCESS_KEY` | 쿠팡 파트너스 → 파트너스 API의 Access Key |
+| Secret | `COUPANG_SECRET_KEY` | 같은 화면의 Secret Key |
+| Variable | `REELS_ENABLED` | `true`면 예약 게시를 함. 다른 값이거나 없으면 멈춤 |
+
+`CLAUDE_CODE_OAUTH_TOKEN`, `IG_ACCESS_TOKEN`, `IG_USER_ID`는 카드뉴스와 같은 것을 씁니다. 키는 파일에 적지 마세요.
+
+## 멈추기
+Variable `REELS_ENABLED`를 `false`로 바꾸면 릴스만 멈춥니다. 카드뉴스는 계속 올라갑니다.
+
+## 게시하지 않는 경우
+- 본문 첫 줄에 `[광고]` 문구가 없거나, 링크가 파트너스 링크 형식이 아닐 때
+- 링크 페이지에 새 상품이 보이지 않을 때
+- 식품·영양제·의료기기 등 제외 단어가 상품 이름에 있을 때(`run.py`의 `BLOCK`)
+- 직전 릴스가 올라간 지 2시간이 안 되었을 때
+
+## 시험 실행
+Actions → 쿠팡 릴스 자동 발행 → Run workflow. `dry_run = true`면 게시하지 않고 결과만 Artifacts에 남깁니다.
+
+## 파일
+`themes.py` 주제 18개(검색어·그림·기본 자막), `engine.html` 애니메이션, `sound.py` 배경음, `run.py` 실행, `state/reels.json` 게시 기록
