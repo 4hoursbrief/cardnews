@@ -160,7 +160,7 @@ def write_script(theme: dict, product: dict) -> dict:
 def build_caption(no: int, name: str, body: str, tags: list[str]) -> str:
     tags = [t for t in tags if isinstance(t, str) and re.fullmatch(r"#[가-힣A-Za-z0-9_]{1,20}", t) and not any(w in t for w in BAN)]
     tags = list(dict.fromkeys(tags + ["#부모님댁", "#생활용품", "#효도선물"]))[:5]
-    return (f"{AD}\n\n{body.strip()}\n\n제품: {name}\n프로필 링크에서 {no}번을 눌러 주세요.\n\n"
+    return (f"{AD}\n\n{body.strip()}\n\n제품: {name}\n댓글에 '링크'라고 남겨 주시면 DM으로 보내드려요.\n프로필 링크 {no}번에서도 볼 수 있어요.\n\n"
             f"AI로 만든 그림과 대본이에요. 구매 전 상품 페이지를 꼭 확인하세요.\n\n{' '.join(tags)}")[:2200]
 
 
