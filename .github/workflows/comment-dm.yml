@@ -1,0 +1,49 @@
+name: 댓글 링크 DM 자동 발송
+
+on:
+  schedule:
+    # 10분마다 (GitHub 사정으로 늦어질 수 있음)
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "true면 보내지 않고 링크 요청 댓글 수만 셉니다"
+        default: "true"
+        type: choice
+        options: ["true", "false"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: comment-dm
+  cancel-in-progress: false
+
+jobs:
+  dm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # DM_ENABLED 변수를 true로 만들기 전에는 예약 실행을 하지 않음
+    if: github.event_name == 'workflow_dispatch' || vars.DM_ENABLED == 'true'
+    env:
+      DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || 'false' }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: 보낸 기록 불러오기
+        uses: actions/cache/restore@v4
+        with:
+          path: .dm_state
+          key: dm-done-${{ github.run_id }}
+          restore-keys: dm-done-
+      - name: 댓글 확인 후 DM 보내기
+        run: pip install -q requests && python reels/comment_dm.py
+        env:
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          DM_KEYWORDS: ${{ vars.DM_KEYWORDS || '링크,정보,구매' }}
+      - name: 보낸 기록 저장
+        if: always() && env.DRY_RUN == 'false'
+        uses: actions/cache/save@v4
+        with:
+          path: .dm_state
+          key: dm-done-${{ github.run_id }}
