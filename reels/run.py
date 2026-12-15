@@ -193,6 +193,84 @@ def render_video(theme: dict, lines: list, path: Path) -> None:
     tmp.rename(path)
 
 
+STORY_DUR = [4.2, 4.6, 5.0, 5.2, 5.6, 5.4]
+STORY_TAGS = {"주방": ["#주방용품", "#살림템"], "수면·계절": ["#겨울준비", "#침실"], "외출": ["#외출템", "#장보기"],
+              "청소·가전": ["#청소템", "#생활가전"], "생활": ["#생활꿀템", "#살림템"]}
+
+
+def story_body(theme: dict) -> str:
+    c = theme["cuts"]
+    return f"{c[0][0]} {c[0][1]}\n{c[1][0]} {c[1][1]}\n{c[3][0]} {c[3][1]}, {c[4][0]} {c[4][1]}\n{c[5][0]} {c[5][1]}"
+
+
+def short_name(name: str) -> str:
+    n = re.sub(r"\[[^\]]*\]|\([^)]*\)", " ", name)
+    n = re.sub(r"\s+", " ", n.split(",")[0]).strip()
+    return n[:30] if n else name[:30]
+
+
+def story_sound(path: Path, total: float, seed: int) -> None:
+    import wave
+    import numpy as np
+
+    R = 44100; N = int(R * total); m = np.zeros(N)
+    hz = lambda k: 440 * 2 ** ((k - 69) / 12)
+
+    def add(t, x, g):
+        i = int(t * R); x = x[:max(0, N - i)]; m[i:i + len(x)] += x * g
+
+    def tone(f, d, dec):
+        t = np.arange(int(R * d)) / R
+        return (np.sin(2 * np.pi * f * t) + .3 * np.sin(4 * np.pi * f * t)) * np.exp(-t * dec) * np.minimum(1, t / .005)
+
+    chords = [(48, 55, 60, 64), (45, 52, 57, 60), (44, 51, 56, 59), (53, 60, 65, 69), (48, 55, 64, 67), (50, 57, 62, 69)]
+    mel = [(72, 76, 79), (69, 72, 76), (68, 71, 74), (77, 81, 84), (76, 79, 84), (74, 78, 81)]
+    shift = seed % 3 - 1
+    t0 = 0
+    for d, ch, ks in zip(STORY_DUR, chords, mel):
+        t = np.arange(int(R * (d + .6))) / R; e = np.minimum(1, t / .4) * np.minimum(1, (d + .6 - t) / .5)
+        add(t0, sum(np.sin(2 * np.pi * hz(k + shift) * t + k) for k in ch) * e, .022)
+        for j, k in enumerate(ks):
+            add(t0 + .5 + j * .45, tone(hz(k + shift), 1.2, 3.5), .09)
+        t0 += d
+    for b in np.arange(sum(STORY_DUR[:3]), total, .5):
+        add(b, tone(65, .25, 18), .14)
+    m *= np.minimum(1, (total - np.arange(N) / R) / 1.2); m = np.tanh(m * 1.3); m *= .7 / abs(m).max()
+    with wave.open(str(path), "wb") as w:
+        w.setparams((1, 2, R, 0, "NONE", "")); w.writeframes((m * 32767).astype("<i2").tobytes())
+
+
+def render_story(theme: dict, product_name: str, path: Path) -> None:
+    from playwright.sync_api import sync_playwright
+
+    OUT.mkdir(exist_ok=True)
+    wav, tmp = OUT / "s.wav", OUT / "v.tmp.mp4"
+    total = sum(STORY_DUR)
+    story_sound(wav, total, sum(map(ord, theme["key"])))
+    data = {"imgs": [(HERE / "stories" / theme["key"] / f"{i}.jpg").as_uri() for i in range(1, 7)],
+            "cuts": theme["cuts"], "name": short_name(product_name), "dur": STORY_DUR}
+    ff = subprocess.Popen(
+        ["ffmpeg", "-y", "-loglevel", "error", "-f", "image2pipe", "-c:v", "mjpeg", "-framerate", "30", "-i", "-", "-i", str(wav),
+         "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p", "-c:v", "libx264", "-crf", "19", "-preset", "veryfast",
+         "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv",
+         "-c:a", "aac", "-b:a", "128k", "-ar", "44100", "-shortest", "-movflags", "+faststart", str(tmp)], stdin=subprocess.PIPE)
+    with sync_playwright() as p:
+        b = p.chromium.launch(args=["--allow-file-access-from-files"])
+        pg = b.new_page(viewport={"width": 1080, "height": 1920})
+        pg.add_init_script("window.DATA=" + json.dumps(data, ensure_ascii=False))
+        pg.goto((HERE / "story.html").as_uri())
+        pg.wait_for_load_state("networkidle")
+        pg.evaluate("document.fonts.ready")
+        for f in range(int(total * 30)):
+            pg.evaluate(f"seek({f / 30})")
+            ff.stdin.write(pg.screenshot(type="jpeg", quality=92))
+        b.close()
+    ff.stdin.close()
+    if ff.wait():
+        raise SystemExit("영상 만들기 실패")
+    tmp.rename(path)
+
+
 def check_video(path: Path) -> None:
     r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream=codec_type,width,height:format=duration", "-of", "json", str(path)],
                        capture_output=True, text=True, check=True)
@@ -222,12 +300,27 @@ a:focus-visible{{outline:4px solid #FFD34E;outline-offset:3px}}b{{font-size:26px
 
 
 # ---------- 실행 ----------
+# 기존 그림 주제의 카테고리 (같은 카테고리 연속을 피할 때 씀)
+OLD_CAT = {"nightlight": "조명", "flashlight": "조명", "wallclock": "생활", "hygrometer": "생활", "bathchair": "욕실",
+           "squeegee": "욕실", "shoehorn": "현관", "bench": "현관", "slippers": "현관", "stepstool": "생활", "grabber": "생활",
+           "cablebox": "정리", "laundry": "정리", "cornerguard": "생활", "doorseal": "수면·계절", "blanket": "수면·계절",
+           "jaropener": "주방", "tumbler": "주방"}
+
+
+def story_ready(t: dict) -> bool:
+    return all((HERE / "stories" / t["key"] / f"{i}.jpg").exists() for i in range(1, 7))
+
+
 def next_theme(history: list[dict]) -> list[dict]:
-    """가장 오래 안 쓴 주제부터."""
+    """그림 있는 6컷 이야기 주제 우선, 그 안에서 가장 오래 안 쓴 것부터. 최근 두 편과 같은 카테고리는 뒤로."""
     from themes import THEMES
+    from stories import STORIES
 
     last = {h["theme"]: i for i, h in enumerate(history)}
-    return sorted(THEMES, key=lambda t: last.get(t["key"], -1))
+    cat = {**OLD_CAT, **{t["key"]: t["cat"] for t in STORIES}}
+    recent = [h.get("cat") or cat.get(h.get("theme"), "") for h in history[-2:]]
+    pool = [t for t in STORIES if story_ready(t)] + [{**t, "cat": OLD_CAT.get(t["key"], "생활")} for t in THEMES]
+    return sorted(pool, key=lambda t: (t["cat"] in recent, not t.get("story"), last.get(t["key"], -1)))
 
 
 def cmd_generate() -> None:
@@ -262,11 +355,15 @@ def cmd_generate() -> None:
         else:
             print("::warning::조건에 맞는 상품이 없어 이번 회차는 건너뜁니다.")
             return
-        print("상품:", product["name"])
-        d = write_script(theme, product)
-        render_video(theme, d["lines"], video)
-        item = {**product, "theme": theme["key"], "theme_name": theme["name"]}
-        body, tags = d["body"], d.get("hashtags") or []
+        print("상품:", product["name"], "/ 주제:", theme["name"], theme["cat"])
+        if theme.get("story"):
+            render_story(theme, product["name"], video)
+            body, tags = story_body(theme), STORY_TAGS.get(theme["cat"], [])
+        else:
+            d = write_script(theme, product)
+            render_video(theme, d["lines"], video)
+            body, tags = d["body"], d.get("hashtags") or []
+        item = {**product, "theme": theme["key"], "theme_name": theme["name"], "cat": theme["cat"]}
 
     if not ok_link(item["link"]):
         raise SystemExit("파트너스 링크 형식이 아니어서 멈춥니다.")
@@ -323,7 +420,7 @@ def cmd_publish() -> None:
     ig._wait_ready(c["id"], tries=72)
     media_id = ig._post(f"{user}/media_publish", {"creation_id": c["id"]})["id"]
     history = load()
-    history.append({k: job[k] for k in ("no", "id", "name", "link", "theme", "theme_name")} | {"media_id": media_id, "published": now().isoformat()})
+    history.append({k: job[k] for k in ("no", "id", "name", "link", "theme", "theme_name")} | {"cat": job.get("cat", "")} | {"media_id": media_id, "published": now().isoformat()})
     STATE.parent.mkdir(exist_ok=True)
     STATE.write_text(json.dumps(history, ensure_ascii=False, indent=1), "utf-8")
     print("게시 완료, media id:", media_id)

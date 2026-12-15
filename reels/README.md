@@ -35,3 +35,11 @@ Actions → 쿠팡 릴스 자동 발행 → Run workflow. `mode`를 고릅니다
 
 ## 파일
 `themes.py` 주제 18개(검색어·그림·기본 자막), `engine.html` 애니메이션, `sound.py` 배경음, `run.py` 실행, `state/reels.json` 게시 기록
+
+## 6컷 이야기 릴스 (2026-12 추가)
+
+- 그림이 준비된 종류(`reels/stories/<종류>/1~6.jpg`)를 먼저 올리고, 최근 두 편과 같은 카테고리는 뒤로 미룹니다.
+- 종류·장면·자막은 `reels/stories.py`, 화면 틀은 `reels/story.html`.
+- 그림은 제미나이(웹툰풍)로 만든 것이고, 영상 오른쪽 아래와 본문에 AI로 만든 그림이라고 밝힙니다.
+- 그림이 없는 기존 18종류는 그대로 예전 방식으로 만들어집니다.
+- 새 종류를 넣으려면 `stories.py`에 한 줄을 추가하고 그림 6장을 `reels/stories/<종류>/`에 넣으면 됩니다.
