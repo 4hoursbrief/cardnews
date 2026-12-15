@@ -47,14 +47,22 @@ jobs:
 
       - name: 설치
         if: env.MODE != 'page'
-        timeout-minutes: 15
+        timeout-minutes: 20
         env:
           DEBIAN_FRONTEND: noninteractive
         run: |
           pip install -r reels/requirements.txt
           python -m playwright install --with-deps chromium
           echo "글꼴·ffmpeg 설치"
-          sudo -E timeout 600 apt-get -o DPkg::Lock::Timeout=180 install -y --no-install-recommends fonts-noto-cjk fonts-noto-cjk-extra ffmpeg >/dev/null
+          ok=0
+          for i in 1 2 3; do
+            if sudo -E timeout 240 apt-get -o DPkg::Lock::Timeout=120 -o Acquire::http::Timeout=30 -o Acquire::Retries=3 install -y --no-install-recommends fonts-noto-cjk fonts-noto-cjk-extra ffmpeg >/dev/null; then ok=1; break; fi
+            echo "글꼴 설치 재시도 $i"; sudo timeout 120 apt-get update >/dev/null || true
+          done
+          if [ $ok = 0 ]; then
+            echo "굵은 글꼴 없이 설치"
+            sudo -E timeout 240 apt-get -o DPkg::Lock::Timeout=120 install -y --no-install-recommends fonts-noto-cjk ffmpeg >/dev/null
+          fi
           echo "Claude CLI 설치"
           timeout 300 npm install -g @anthropic-ai/claude-code
           echo "설치 끝"
