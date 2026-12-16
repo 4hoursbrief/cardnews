@@ -25,6 +25,15 @@ body { font-family:'Noto Sans KR','Noto Sans CJK KR','Apple SD Gothic Neo',sans-
               padding:10px 22px; border-radius:8px; margin-top:auto; align-self:flex-start; }
 .cover h1 { font-size:96px; line-height:1.22; font-weight:900; letter-spacing:-3px; margin-top:36px; }
 .cover p { font-size:42px; line-height:1.45; margin-top:36px; color:#c9cff0; font-weight:500; margin-bottom:170px; }
+.cover.photo { background-size:cover; background-position:center; }
+.cover.photo::before { content:""; position:absolute; inset:0;
+  background:linear-gradient(180deg, rgba(16,22,47,.35) 0%%, rgba(16,22,47,.55) 45%%, rgba(16,22,47,.95) 78%%); }
+.cover.photo > * { position:relative; }
+.cover.photo .foot { position:absolute; }
+.cover.photo p { color:#e6e9ff; }
+.page .thumb { width:100%%; height:300px; border-radius:20px; background-size:cover; background-position:center;
+  margin-top:36px; }
+.page.withthumb .num { margin-top:40px; }
 
 .page { background:#f6f4ef; color:#151515; }
 .page .num { font-size:150px; font-weight:900; color:#ffcf33; line-height:1; margin-top:80px;
@@ -44,36 +53,42 @@ def _e(s: str) -> str:
     return html.escape(s or "").replace("\n", "<br>")
 
 
-def _wrap(body: str, cls: str, page_no: str, date: str) -> str:
+def _wrap(body: str, cls: str, page_no: str, date: str, style: str = "") -> str:
     return f"""<!doctype html><html><head><meta charset="utf-8"><style>{CSS}</style></head>
-<body><div class="card {cls}"><div class="brand">{_e(BRAND)}</div>{body}
+<body><div class="card {cls}" style="{style}"><div class="brand">{_e(BRAND)}</div>{body}
 <div class="foot"><span>{_e(date)}</span><span>{page_no}</span></div></div></body></html>"""
 
 
-def build_pages(card: dict, presses: list[str], date: str) -> list[str]:
+def build_pages(card: dict, presses: list[str], date: str, photo: dict | None = None) -> list[str]:
     slides = card["slides"]
     total = len(slides) + 2
+    bg = f"background-image:url('{photo['data_uri']}');" if photo else ""
     pages = [
         _wrap(
             f'<span class="tag">지금 많이 읽는 뉴스</span>'
             f'<h1>{_e(card["cover_title"])}</h1><p>{_e(card["cover_sub"])}</p>',
-            "cover", f"1/{total}", date,
+            "cover photo" if photo else "cover", f"1/{total}", date, bg,
         )
     ]
     for i, s in enumerate(slides, start=1):
+        # 첫 내용 장에만 사진을 한 번 더 작게 넣어 시각적 연결감을 줌
+        thumb = (f'<div class="thumb" style="background-image:url(\'{photo["data_uri"]}\')"></div>'
+                 if photo and i == 1 else "")
         pages.append(
             _wrap(
-                f'<div class="num">{i:02d}</div><h2>{_e(s["heading"])}</h2>'
+                f'{thumb}<div class="num">{i:02d}</div><h2>{_e(s["heading"])}</h2>'
                 f'<div class="bar"></div><p>{_e(s["body"])}</p>',
-                "page", f"{i + 1}/{total}", date,
+                "page withthumb" if thumb else "page", f"{i + 1}/{total}", date,
             )
         )
     items = "".join(f"<li>· {_e(p)}</li>" for p in presses[:8])
+    credit = f"<br>배경 사진: {_e(photo['credit'])}" if photo else ""
     pages.append(
         _wrap(
             f"<h2>참고한 보도</h2><ul>{items}</ul>"
             '<div class="note">네이버뉴스 언론사별 많이 본 뉴스를 바탕으로<br>'
-            "여러 보도의 사실을 AI가 새로 정리했습니다.<br>자세한 내용은 각 언론사 원문을 확인하세요.</div>",
+            "여러 보도의 사실을 AI가 새로 정리했습니다.<br>자세한 내용은 각 언론사 원문을 확인하세요."
+            f"{credit}</div>",
             "src", f"{total}/{total}", date,
         )
     )
