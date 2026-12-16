@@ -14,6 +14,19 @@ import os
 import requests
 
 
+# 사진에 사람이 나오면 기사 속 실존 인물로 오해할 수 있어 건너뜀
+PEOPLE_WORDS = (
+    "person", "people", "woman", "women", "man", "men", "girl", "boy", "child", "children",
+    "kid", "baby", "face", "portrait", "model", "lady", "guy", "human", "selfie", "couple",
+    "family", "businessman", "businesswoman", "worker", "student", "crowd", "hand", "hands",
+)
+
+
+def _has_people(text: str) -> bool:
+    words = {w.strip(" .,") for w in (text or "").lower().replace(",", " ").split()}
+    return any(w in words for w in PEOPLE_WORDS)
+
+
 def _key(name: str) -> str:
     return (os.environ.get(name) or "").strip()  # 앞뒤 공백·줄바꿈 제거
 
@@ -31,11 +44,11 @@ def _pixabay(query: str) -> dict | None:
     r = requests.get(
         "https://pixabay.com/api/",
         params={"key": key, "q": query, "image_type": "photo", "orientation": "vertical",
-                "safesearch": "true", "per_page": 5},
+                "safesearch": "true", "per_page": 20},
         timeout=20,
     )
     r.raise_for_status()
-    hits = r.json().get("hits", [])
+    hits = [h for h in r.json().get("hits", []) if not _has_people(h.get("tags", ""))]
     if not hits:
         return None
     h = hits[0]
@@ -49,11 +62,11 @@ def _pexels(query: str) -> dict | None:
     r = requests.get(
         "https://api.pexels.com/v1/search",
         headers={"Authorization": key},
-        params={"query": query, "orientation": "portrait", "per_page": 5, "size": "medium"},
+        params={"query": query, "orientation": "portrait", "per_page": 20, "size": "medium"},
         timeout=20,
     )
     r.raise_for_status()
-    photos = r.json().get("photos", [])
+    photos = [p for p in r.json().get("photos", []) if not _has_people(p.get("alt", ""))]
     if not photos:
         return None
     p = photos[0]
