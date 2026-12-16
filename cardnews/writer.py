@@ -21,6 +21,7 @@ SYSTEM = """너는 인스타그램 카드뉴스 편집자다. 여러 언론사 �
 - 기사끼리 내용이 다르면 확실히 일치하는 사실만 쓴다.
 - 날짜·월·요일은 기사에 정확히 적힌 경우에만 쓴다. 추측해서 쓰지 말고, 애매하면 '이번', '지난' 같은 표현도 빼고 날짜 없이 쓴다.
 - 다음 경우는 skip=true 로 하고 아무것도 쓰지 않는다:
+  정치 기사(정당·정치인·국회·선거·탄핵·장관 임명·정치인 관련 수사와 재판·여야 공방 등),
   자살·자해, 성범죄, 미성년자가 피해자인 사건, 일반인(공인 아님)의 사망·사고·범죄,
   확인되지 않은 의혹·루머만으로 된 기사, 광고성 기사, 내용이 너무 부족한 경우.
 
@@ -28,6 +29,8 @@ SYSTEM = """너는 인스타그램 카드뉴스 편집자다. 여러 언론사 �
 {
   "skip": false,
   "skip_reason": "",
+  "category": "경제 / 생활 / IT / 연예 / 스포츠 / 사회 / 국제 / 정치 중 하나",
+  "image_query": "배경 사진 검색어. 영어 2~4단어, 주제 분위기를 담은 사물·장소·풍경 (예: stock market chart, rainy city street). 특정 인물·로고·브랜드 금지",
   "cover_title": "표지 제목, 20자 이내",
   "cover_sub": "표지 부제, 30자 이내",
   "slides": [ {"heading": "18자 이내", "body": "90자 이내, 2~3문장"} ],
@@ -111,6 +114,8 @@ def write_card(topic_title: str, sources: list[tuple[str, str]]) -> dict:
         card = _parse(raw)
         if card.get("skip"):
             return card
+        if "정치" in str(card.get("category", "")):
+            return {"skip": True, "skip_reason": "정치 주제라 건너뜀"}
         n = longest_copy(_all_text(card), texts)
         if n < COPY_LIMIT:
             if not 3 <= len(card.get("slides", [])) <= 5:
