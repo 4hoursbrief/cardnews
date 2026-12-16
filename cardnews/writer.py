@@ -30,7 +30,7 @@ SYSTEM = """너는 인스타그램 카드뉴스 편집자다. 여러 언론사 �
   "skip": false,
   "skip_reason": "",
   "category": "경제 / 생활 / IT / 연예 / 스포츠 / 사회 / 국제 / 정치 중 하나",
-  "image_query": "배경 사진 검색어. 영어 2~4단어, 주제 분위기를 담은 사물·장소·풍경 (예: stock market chart, rainy city street). 특정 인물·로고·브랜드 금지",
+  "image_query": "배경 사진 검색어. 영어 2~4단어, 사람이 나오지 않는 사물·장소·풍경 (예: stock market chart, rainy city street, gift box). 사람·얼굴·인물 단어, 로고·브랜드 금지",
   "cover_title": "표지 제목, 20자 이내",
   "cover_sub": "표지 부제, 30자 이내",
   "slides": [ {"heading": "18자 이내", "body": "90자 이내, 2~3문장"} ],
