@@ -193,7 +193,7 @@ def render_video(theme: dict, lines: list, path: Path) -> None:
     tmp.rename(path)
 
 
-STORY_DUR = [4.2, 4.6, 5.0, 5.2, 5.6, 5.4]
+STORY_DUR = [3.0, 3.2, 3.4, 3.8, 3.6, 4.2]
 STORY_TAGS = {"주방": ["#주방용품", "#살림템"], "수면·계절": ["#겨울준비", "#침실"], "외출": ["#외출템", "#장보기"],
               "청소·가전": ["#청소템", "#생활가전"], "생활": ["#생활꿀템", "#살림템"]}
 
@@ -231,7 +231,7 @@ def story_sound(path: Path, total: float, seed: int) -> None:
         t = np.arange(int(R * (d + .6))) / R; e = np.minimum(1, t / .4) * np.minimum(1, (d + .6 - t) / .5)
         add(t0, sum(np.sin(2 * np.pi * hz(k + shift) * t + k) for k in ch) * e, .022)
         for j, k in enumerate(ks):
-            add(t0 + .5 + j * .45, tone(hz(k + shift), 1.2, 3.5), .09)
+            add(t0 + .2 + j * .3, tone(hz(k + shift), 1.0, 3.5), .09)
         t0 += d
     for b in np.arange(sum(STORY_DUR[:3]), total, .5):
         add(b, tone(65, .25, 18), .14)
