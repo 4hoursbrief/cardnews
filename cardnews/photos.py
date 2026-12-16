@@ -16,7 +16,7 @@ API = "https://api.pexels.com/v1/search"
 
 def find_photo(query: str) -> dict | None:
     """검색어로 세로 사진 1장을 찾아 {'data_uri', 'credit'} 를 돌려준다. 실패하면 None."""
-    key = os.environ.get("PEXELS_API_KEY")
+    key = (os.environ.get("PEXELS_API_KEY") or "").strip()  # 앞뒤 공백·줄바꿈 제거
     if not key or not query:
         return None
     try:
