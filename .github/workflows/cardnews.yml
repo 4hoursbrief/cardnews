@@ -2,9 +2,9 @@ name: 카드뉴스 자동 발행
 
 on:
   schedule:
-    # 4시간마다 (UTC 기준 0,4,8,12,16,20시 = 한국시간 9,13,17,21,1,5시)
+    # 하루 3번: 한국시간 8:07, 12:07, 19:07 (UTC 23:07, 3:07, 10:07)
     # GitHub 사정에 따라 몇 분~수십 분 늦게 실행될 수 있음
-    - cron: "7 */4 * * *"
+    - cron: "7 23,3,10 * * *"
   workflow_dispatch:
     inputs:
       dry_run:
@@ -51,6 +51,7 @@ jobs:
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           CLAUDE_CLI_MODEL: ${{ vars.CLAUDE_CLI_MODEL }}
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
         run: python main.py generate
 
       - name: 이미지 올리기 (인스타가 가져갈 공개 주소 만들기)
