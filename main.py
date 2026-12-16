@@ -26,7 +26,18 @@ BLOCK_WORDS = [
     ).split(",")
     if w.strip()
 ]
-MAX_TRIES = 4  # 상위 주제부터 몇 개까지 시도할지
+# 제목에 이 단어가 있으면 정치 기사로 보고 건너뜀 (AI도 한 번 더 걸러냄)
+POLITICS_WORDS = [
+    w.strip()
+    for w in os.environ.get(
+        "POLITICS_WORDS",
+        "대통령,대통령실,국회,의원,장관,총리,탄핵,여당,야당,與,野,尹,李,민주당,국민의힘,"
+        "조국혁신당,개혁신당,정당,청문회,선거,내란,비상계엄,계엄,검찰총장,대법원장,"
+        "한동훈,이재명,윤석열,김건희,김혜경,특검,국정,여야",
+    ).split(",")
+    if w.strip()
+]
+MAX_TRIES = 8  # 상위 주제부터 몇 개까지 시도할지
 
 
 def load_state() -> list[dict]:
@@ -51,7 +62,7 @@ def already_posted(topic, history: list[dict]) -> bool:
 
 
 def cmd_generate() -> None:
-    from cardnews import naver, render, writer
+    from cardnews import naver, photos, render, writer
 
     if PENDING.exists():
         print("이전에 게시하지 못한 카드가 있어 새로 만들지 않습니다:", PENDING)
@@ -61,7 +72,7 @@ def cmd_generate() -> None:
     topics = naver.group_topics(naver.fetch_ranking())
     candidates = [
         t for t in topics
-        if not any(w in a.title for a in t.articles for w in BLOCK_WORDS)
+        if not any(w in a.title for a in t.articles for w in BLOCK_WORDS + POLITICS_WORDS)
         and not already_posted(t, history)
     ]
     print(f"주제 {len(topics)}개 중 후보 {len(candidates)}개")
@@ -90,7 +101,8 @@ def cmd_generate() -> None:
         now = datetime.now(KST)
         out_dir = ROOT / "posts" / now.strftime("%Y%m%d-%H%M")
         presses = [p for p, _ in sources] + [p for p in topic.presses if p not in [s[0] for s in sources]]
-        pages = render.build_pages(card, presses, now.strftime("%Y.%m.%d"))
+        photo = photos.find_photo(card.get("image_query", ""))
+        pages = render.build_pages(card, presses, now.strftime("%Y.%m.%d"), photo)
         paths = render.render(pages, out_dir)
 
         tags = " ".join(card.get("hashtags", [])[:5])
