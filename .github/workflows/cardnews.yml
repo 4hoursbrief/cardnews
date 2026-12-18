@@ -30,6 +30,10 @@ jobs:
       CLAUDE_MODEL: ${{ vars.CLAUDE_MODEL || 'claude-sonnet-5-5' }}
       IMAGE_BASE_URL: https://raw.githubusercontent.com/${{ github.repository }}/${{ github.ref_name }}
       DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || vars.DRY_RUN || 'false' }}
+      # 릴스: REELS=false 로 끌 수 있음. REELS_TO_FEED=true 면 피드 격자에도 보임
+      REELS: ${{ vars.REELS || 'true' }}
+      REELS_TO_FEED: ${{ vars.REELS_TO_FEED || 'false' }}
+      REEL_HANDLE: ${{ vars.REEL_HANDLE || '@4hours.brief' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -42,7 +46,7 @@ jobs:
         run: |
           pip install -r requirements.txt
           python -m playwright install --with-deps chromium
-          sudo apt-get install -y fonts-noto-cjk >/dev/null
+          sudo apt-get install -y fonts-noto-cjk ffmpeg >/dev/null
           npm install -g @anthropic-ai/claude-code
 
       - name: 카드 만들기
