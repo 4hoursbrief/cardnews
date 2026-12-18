@@ -81,6 +81,30 @@ def publish_carousel(image_urls: list[str], caption: str) -> str:
     return res["id"]
 
 
+def publish_reel(video_path, caption: str, share_to_feed: bool = False) -> str:
+    """릴스 게시: 영상 파일을 인스타 서버로 직접 올림(공개 주소 필요 없음)."""
+    user = os.environ["IG_USER_ID"]
+    params = {"media_type": "REELS", "upload_type": "resumable", "caption": caption,
+              "share_to_feed": "true" if share_to_feed else "false"}
+    if os.environ.get("IG_AI_LABEL", "true").lower() == "true":
+        try:
+            c = _post(f"{user}/media", {**params, "is_ai_generated": "true"})
+        except RuntimeError as e:
+            print(f"AI 표시 옵션이 거부되어 빼고 다시 시도합니다: {e}")
+            c = _post(f"{user}/media", params)
+    else:
+        c = _post(f"{user}/media", params)
+    data = open(video_path, "rb").read()
+    up = requests.post(
+        f"https://rupload.facebook.com/ig-api-upload/{API_VER}/{c['id']}",
+        data=data, timeout=300,
+        headers={"Authorization": f"OAuth {_token()}", "offset": "0", "file_size": str(len(data))},
+    )
+    _check(up)
+    _wait_ready(c["id"], tries=72)  # 영상 처리는 몇 분 걸릴 수 있음
+    return _post(f"{user}/media_publish", {"creation_id": c["id"]})["id"]
+
+
 def whoami() -> dict:
     if _token().startswith("IG"):
         return _get("me", {"fields": "user_id,username,account_type"})
