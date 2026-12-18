@@ -364,6 +364,8 @@ def cmd_generate() -> None:
             render_video(theme, d["lines"], video)
             body, tags = d["body"], d.get("hashtags") or []
         item = {**product, "theme": theme["key"], "theme_name": theme["name"], "cat": theme["cat"]}
+        if theme.get("story"):
+            item["thumb_ms"] = 2500  # 대표사진: 첫 컷 자막이 다 보이는 순간
 
     if not ok_link(item["link"]):
         raise SystemExit("파트너스 링크 형식이 아니어서 멈춥니다.")
@@ -408,6 +410,8 @@ def cmd_publish() -> None:
 
     user = os.environ["IG_USER_ID"]
     params = {"media_type": "REELS", "upload_type": "resumable", "caption": job["caption"], "share_to_feed": "true"}
+    if job.get("thumb_ms"):
+        params["thumb_offset"] = str(job["thumb_ms"])
     try:
         c = ig._post(f"{user}/media", {**params, "is_ai_generated": "true"})
     except RuntimeError as e:
