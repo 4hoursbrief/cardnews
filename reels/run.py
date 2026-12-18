@@ -31,7 +31,7 @@ PAGE_URL = os.environ.get("LINK_PAGE_URL", "")
 
 # 상품 이름에 있으면 쓰지 않음 (식품·영양제·의료기기·중고 등)
 BLOCK = ("영양제 비타민 홍삼 유산균 건강기능 식품 간식 음료 의료 의약 혈압 혈당 찜질 마사지 지압 저주파 교정 보호대무릎 파스 "
-         "복대 치료 환자 장애인 복지용구 성인 중고 리퍼 반품 렌탈 대여 담배 주류 어린이 유아 아기 키즈 반려 강아지 고양이").split()
+         "복대 치료 환자 장애인 복지용구 성인 중고 리퍼 반품 렌탈 대여 담배 주류").split()  # 육아·반려 주제를 쓰므로 아기·반려동물 단어는 막지 않음
 # 자막·본문에 쓰면 안 되는 말
 BAN = ("치료 예방 완치 효능 효과 개선 회복 완화 통증 관절 질환 질병 혈압 혈당 낙상 의사 약사 전문가 병원 임상 입증 인증 보장 완벽 "
        "절대 무조건 최고 최저 1위 최초 유일 마감 품절 한정 특가 할인 무료 후기 써보니 써봤 제가 직접 추천합니다 안전해 안심").split()
@@ -159,7 +159,7 @@ def write_script(theme: dict, product: dict) -> dict:
 
 def build_caption(no: int, name: str, body: str, tags: list[str]) -> str:
     tags = [t for t in tags if isinstance(t, str) and re.fullmatch(r"#[가-힣A-Za-z0-9_]{1,20}", t) and not any(w in t for w in BAN)]
-    tags = list(dict.fromkeys(tags + ["#부모님댁", "#생활용품", "#효도선물"]))[:5]
+    tags = list(dict.fromkeys(tags + ["#쿠팡추천", "#생활꿀템", "#꿀템추천"]))[:5]
     return (f"{AD}\n\n{body.strip()}\n\n제품: {name}\n댓글에 '링크'라고 남겨 주시면 DM으로 보내드려요.\n프로필 링크 {no}번에서도 볼 수 있어요.\n\n"
             f"AI로 만든 그림과 대본이에요. 구매 전 상품 페이지를 꼭 확인하세요.\n\n{' '.join(tags)}")[:2200]
 
@@ -194,8 +194,8 @@ def render_video(theme: dict, lines: list, path: Path) -> None:
 
 
 STORY_DUR = [3.0, 3.2, 3.4, 3.8, 3.6, 4.2]
-STORY_TAGS = {"주방": ["#주방용품", "#살림템"], "수면·계절": ["#겨울준비", "#침실"], "외출": ["#외출템", "#장보기"],
-              "청소·가전": ["#청소템", "#생활가전"], "생활": ["#생활꿀템", "#살림템"]}
+STORY_TAGS = {"자취·살림": ["#자취템", "#살림꿀템"], "주방·홈카페": ["#홈카페", "#주방템"],
+              "데스크·홈트": ["#데스크테리어", "#홈트"], "육아·반려": ["#육아템", "#반려동물용품"]}
 
 
 def story_body(theme: dict) -> str:
@@ -319,8 +319,11 @@ def next_theme(history: list[dict]) -> list[dict]:
     last = {h["theme"]: i for i, h in enumerate(history)}
     cat = {**OLD_CAT, **{t["key"]: t["cat"] for t in STORIES}}
     recent = [h.get("cat") or cat.get(h.get("theme"), "") for h in history[-2:]]
-    pool = [t for t in STORIES if story_ready(t)] + [{**t, "cat": OLD_CAT.get(t["key"], "생활")} for t in THEMES]
-    return sorted(pool, key=lambda t: (t["cat"] in recent, not t.get("story"), last.get(t["key"], -1)))
+    # 20~40대 대상: 그림이 준비된 새 이야기 주제만 쓴다 (예전 50~70대 주제는 쓰지 않음, 파일은 그대로 둠)
+    pool = [t for t in STORIES if story_ready(t)]
+    if not pool:
+        print("::warning::그림이 준비된 20~40대 주제가 아직 없어 이번 회차는 건너뜁니다.")
+    return sorted(pool, key=lambda t: (t["cat"] in recent, last.get(t["key"], -1)))
 
 
 def cmd_generate() -> None:
