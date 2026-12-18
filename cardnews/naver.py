@@ -42,10 +42,20 @@ class Topic:
         return sorted({a.press for a in self.articles})
 
 
-def _get(url: str) -> str:
-    r = requests.get(url, headers=HEADERS, timeout=20)
-    r.raise_for_status()
-    return r.text
+def _get(url: str, tries: int = 4) -> str:
+    # 네이버가 가끔 늦게 응답하므로 기다리는 시간을 늘려가며 다시 시도
+    for i in range(tries):
+        try:
+            r = requests.get(url, headers=HEADERS, timeout=30)
+            r.raise_for_status()
+            return r.text
+        except requests.RequestException as e:
+            if i == tries - 1:
+                raise
+            wait = 15 * (i + 1)
+            print(f"  네이버 응답 없음, {wait}초 뒤 다시 시도 ({i + 1}/{tries - 1}): {type(e).__name__}")
+            time.sleep(wait)
+    raise RuntimeError("unreachable")
 
 
 def parse_ranking(html: str) -> list[RankedArticle]:
