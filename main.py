@@ -16,6 +16,8 @@ from pathlib import Path
 ROOT = Path(__file__).parent
 STATE = ROOT / "state" / "posted.json"
 PENDING = ROOT / "state" / "pending.json"
+REEL = ROOT / "out" / "reel.mp4"  # 저장소에 올리지 않는 작업용 파일
+REELS_ON = os.environ.get("REELS", "true").lower() != "false"
 KST = timezone(timedelta(hours=9))
 
 # 제목에 이 단어가 있으면 아예 후보에서 뺌 (쉼표로 추가 가능)
@@ -104,6 +106,17 @@ def cmd_generate() -> None:
         photo = photos.find_photo(card.get("image_query", ""))
         pages = render.build_pages(card, presses, now.strftime("%Y.%m.%d"), photo)
         paths = render.render(pages, out_dir)
+        if REELS_ON:
+            try:
+                from cardnews import reel
+                reel.make_reel(paths, REEL)
+                reel.check_video(REEL)
+                print(f"  릴스 영상 완료: {REEL}")
+                if os.environ.get("DRY_RUN", "false").lower() == "true":
+                    import shutil
+                    shutil.copy(REEL, out_dir / "reel.mp4")  # 시험 실행 때만 미리보기용으로 남김
+            except Exception as e:  # noqa: BLE001 - 릴스가 실패해도 카드뉴스는 올림
+                print(f"::warning::릴스 영상 만들기 실패: {e}")
 
         tags = " ".join(card.get("hashtags", [])[:5])
         caption = (
@@ -152,10 +165,24 @@ def cmd_publish() -> None:
 
     media_id = instagram.publish_carousel(urls, job["caption"])
     history = load_state()
-    history.append({**job, "media_id": media_id, "published": datetime.now(KST).isoformat()})
+    entry = {**job, "media_id": media_id, "published": datetime.now(KST).isoformat()}
+    history.append(entry)
     save_state(history)
     PENDING.unlink()
     print("게시 완료, media id:", media_id)
+
+    if REELS_ON:
+        try:
+            from cardnews import reel
+            if not REEL.exists():  # 다른 실행에서 만든 카드면 영상을 다시 만듦
+                reel.make_reel([ROOT / p for p in job["images"]], REEL)
+            reel.check_video(REEL)
+            to_feed = os.environ.get("REELS_TO_FEED", "false").lower() == "true"
+            entry["reel_id"] = instagram.publish_reel(REEL, job["caption"], to_feed)
+            save_state(history)
+            print("릴스 게시 완료, media id:", entry["reel_id"])
+        except Exception as e:  # noqa: BLE001
+            print(f"::warning::릴스 게시 실패(카드뉴스는 게시됨): {e}")
 
 
 def main() -> None:
