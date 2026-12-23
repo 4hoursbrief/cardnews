@@ -27,7 +27,6 @@ sys.path[:0] = [str(ROOT), str(HERE)]
 OUT, STATE, READY = HERE / "out", ROOT / "state" / "reels.json", HERE / "ready"
 KST = timezone(timedelta(hours=9))
 AD = "[광고] 이 게시물은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다."
-VIRTUAL = "인공지능(AI)을 기반으로 생성된 가상인물이 포함된 게시물입니다."
 PAGE_URL = os.environ.get("LINK_PAGE_URL", "")
 
 # 상품 이름에 있으면 쓰지 않음 (식품·영양제·의료기기·중고 등)
@@ -161,7 +160,7 @@ def write_script(theme: dict, product: dict) -> dict:
 def build_caption(no: int, name: str, body: str, tags: list[str]) -> str:
     tags = [t for t in tags if isinstance(t, str) and re.fullmatch(r"#[가-힣A-Za-z0-9_]{1,20}", t) and not any(w in t for w in BAN)]
     tags = list(dict.fromkeys(tags + ["#쿠팡추천", "#생활꿀템", "#꿀템추천"]))[:5]
-    return (f"{AD}\n{VIRTUAL}\n\n{body.strip()}\n\n제품: {name}\n댓글에 '링크'라고 남겨 주시면 DM으로 보내드려요.\n프로필 링크 {no}번에서도 볼 수 있어요.\n\n"
+    return (f"{AD}\n\n{body.strip()}\n\n제품: {name}\n댓글에 '링크'라고 남겨 주시면 DM으로 보내드려요.\n프로필 링크 {no}번에서도 볼 수 있어요.\n\n"
             f"AI로 만든 그림과 대본이에요. 구매 전 상품 페이지를 꼭 확인하세요.\n\n{' '.join(tags)}")[:2200]
 
 
