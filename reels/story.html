@@ -10,6 +10,8 @@ body{width:1080px;height:1920px;overflow:hidden;background:#161310;font-family:"
 .prod{position:absolute;left:90px;right:90px;top:565px;height:92px;line-height:92px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;font-size:40px;font-weight:800;background:#fff;color:#161310;border-radius:20px;padding:0 24px;box-shadow:0 12px 36px #0005}
 .cta{position:absolute;left:60px;right:60px;top:670px;height:84px;line-height:80px;white-space:nowrap;text-align:center;font-size:43px;font-weight:800;background:#161310f0;border-radius:999px;padding:0 16px}
 .cta b{color:#FFD34E}
+/* 실사 그림: 머리가 높으면 마지막 컷의 상품명·안내를 컵 아래로 */
+.low .prod{top:1290px}.low .cta{top:1400px}
 /* 광고·AI 그림 표시: 영상 내내, 인스타 하단 글·오른쪽 버튼에 안 가리는 자리 */
 .ai{position:absolute;left:36px;top:1400px;z-index:2;font-size:34px;font-weight:800;color:#fff;background:#161310e6;border:3px solid #FFD34E;padding:4px 18px 8px;border-radius:12px}
 </style></head><body><div id="root"></div><div class="ai">광고 · AI로 만든 연출 그림</div>
@@ -18,9 +20,10 @@ body{width:1080px;height:1920px;overflow:hidden;background:#161310;font-family:"
 // focus=첫 0.9초에 크게 보여줄 상품 위치
 const D=window.DATA,root=document.getElementById('root'),N=D.cuts.length;
 window.TOTAL=D.dur.reduce((x,y)=>x+y,0);
-D.cuts.forEach((c,i)=>{const d=document.createElement('div');d.className='cut';d.id='c'+i;
+D.cuts.forEach((c,i)=>{const d=document.createElement('div');d.className='cut'+(D.virtual&&i===N-1&&c.h<700?' low':'');d.id='c'+i;
  d.innerHTML=`<img src="${c.img}"><div class="cap"><div class="a">${c.a}</div><div class="b">${c.b}</div></div>`+
  (i===N-1?`<div class="prod"></div><div class="cta">댓글에 <b>'링크'</b> 남기면 DM으로 보내드려요</div>`:'');root.appendChild(d)});
+const tag=document.querySelector('.ai');if(D.virtual)tag.textContent='광고 · AI 가상인물';
 const chip=document.querySelector('.prod');chip.textContent=D.name;
 const cl=x=>Math.min(1,Math.max(0,x)),ease=x=>1-Math.pow(1-cl(x),3);
 const fit=(el,max,min)=>{let f=parseFloat(getComputedStyle(el).fontSize);while(el.scrollWidth>max&&f>min){f-=2;el.style.fontSize=f+'px'}};
@@ -32,6 +35,7 @@ window.seek=t=>{
  if(!fitted)document.fonts.ready.then(()=>{}),fitAll();
  let a=0;D.cuts.forEach((c,i)=>{const el=document.getElementById('c'+i),d=D.dur[i],b=a+d,on=t>=a&&(t<b||i===N-1);
  el.style.display=on?'block':'none';
+ if(on)tag.style.top=(el.classList.contains('low')?1215:1400)+'px';
  if(on){const img=el.querySelector('img');
   if(i===0&&D.focus&&t<CLOSE){
    const [fx,fy,z]=D.focus,s=z*(1+.05*ease(t/CLOSE));

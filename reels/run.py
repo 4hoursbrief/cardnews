@@ -27,6 +27,7 @@ sys.path[:0] = [str(ROOT), str(HERE)]
 OUT, STATE, READY = HERE / "out", ROOT / "state" / "reels.json", HERE / "ready"
 KST = timezone(timedelta(hours=9))
 AD = "[광고] 이 게시물은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다."
+VIRTUAL = "인공지능(AI)을 기반으로 생성된 가상인물이 포함된 게시물입니다."
 PAGE_URL = os.environ.get("LINK_PAGE_URL", "")
 
 # 상품 이름에 있으면 쓰지 않음 (식품·영양제·의료기기·중고 등)
@@ -157,11 +158,13 @@ def write_script(theme: dict, product: dict) -> dict:
             else f"{say(0)}\n{say(1)}\n{say(6)}도 잊지 마세요.", "hashtags": []}
 
 
-def build_caption(no: int, name: str, body: str, tags: list[str]) -> str:
+def build_caption(no: int, name: str, body: str, tags: list[str], virtual: bool = False) -> str:
     tags = [t for t in tags if isinstance(t, str) and re.fullmatch(r"#[가-힣A-Za-z0-9_]{1,20}", t) and not any(w in t for w in BAN)]
     tags = list(dict.fromkeys(tags + ["#쿠팡추천", "#생활꿀템", "#꿀템추천"]))[:5]
-    return (f"{AD}\n\n{body.strip()}\n\n제품: {name}\n댓글에 '링크'라고 남겨 주시면 DM으로 보내드려요.\n프로필 링크 {no}번에서도 볼 수 있어요.\n\n"
-            f"AI로 만든 그림과 대본이에요. 구매 전 상품 페이지를 꼭 확인하세요.\n\n{' '.join(tags)}")[:2200]
+    head = f"{AD}\n{VIRTUAL}" if virtual else AD
+    pic = "사진" if virtual else "그림"
+    return (f"{head}\n\n{body.strip()}\n\n제품: {name}\n댓글에 '링크'라고 남겨 주시면 DM으로 보내드려요.\n프로필 링크 {no}번에서도 볼 수 있어요.\n\n"
+            f"AI로 만든 {pic}과 대본이에요. 구매 전 상품 페이지를 꼭 확인하세요.\n\n{' '.join(tags)}")[:2200]
 
 
 # ---------- 영상 ----------
@@ -250,7 +253,8 @@ def render_story(theme: dict, product_name: str, path: Path) -> None:
     story_sound(wav, total, sum(map(ord, theme["key"])))
     cuts = [{"img": (HERE / "stories" / theme["key"] / f"{n}.jpg").as_uri(), "a": a, "b": b, "h": h}
             for n, a, b, h in theme["short"]]
-    data = {"cuts": cuts, "name": short_name(product_name), "dur": STORY_DUR, "focus": theme["focus"]}
+    data = {"cuts": cuts, "name": short_name(product_name), "dur": STORY_DUR, "focus": theme["focus"],
+            "virtual": theme.get("virtual", False)}
     ff = subprocess.Popen(
         ["ffmpeg", "-y", "-loglevel", "error", "-f", "image2pipe", "-c:v", "mjpeg", "-framerate", "30", "-i", "-", "-i", str(wav),
          "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p", "-c:v", "libx264", "-crf", "19", "-preset", "veryfast",
@@ -342,6 +346,7 @@ def cmd_generate() -> None:
 
     ready = json.loads((READY / "queue.json").read_text("utf-8")) if (READY / "queue.json").exists() and os.environ.get("USE_READY", "true") == "true" else []
     job = next((q for q in ready if q["id"] not in used and (READY / q["file"]).exists()), None)
+    virtual = False  # 실사 AI 인물이 나오는 영상이면 게시글에 표시
     if job:
         print("미리 만든 릴스 사용:", job["file"])
         video.write_bytes((READY / job["file"]).read_bytes())
@@ -363,6 +368,7 @@ def cmd_generate() -> None:
         print("상품:", product["name"], "/ 주제:", theme["name"], theme["cat"])
         if theme.get("story"):
             render_story(theme, product["name"], video)
+            virtual = theme.get("virtual", False)
             body, tags = story_body(theme), STORY_TAGS.get(theme["cat"], [])
         else:
             d = write_script(theme, product)
@@ -376,7 +382,7 @@ def cmd_generate() -> None:
         raise SystemExit("파트너스 링크 형식이 아니어서 멈춥니다.")
     check_video(video)
     item["no"] = no
-    item["caption"] = build_caption(no, item["name"], body, tags)
+    item["caption"] = build_caption(no, item["name"], body, tags, virtual)
     (OUT / "job.json").write_text(json.dumps(item, ensure_ascii=False, indent=1), "utf-8")
     build_page(history + [item])
     print(item["caption"])
