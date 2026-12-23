@@ -193,7 +193,7 @@ def render_video(theme: dict, lines: list, path: Path) -> None:
     tmp.rename(path)
 
 
-STORY_DUR = [3.0, 3.2, 3.4, 3.8, 3.6, 4.2]
+STORY_DUR = [2.4, 2.0, 2.0, 3.6]  # 10초. 상품이 첫 화면부터 보임
 STORY_TAGS = {"자취·살림": ["#자취템", "#살림꿀템"], "주방·홈카페": ["#홈카페", "#주방템"],
               "데스크·홈트": ["#데스크테리어", "#홈트"], "육아·반려": ["#육아템", "#반려동물용품"]}
 
@@ -247,8 +247,10 @@ def render_story(theme: dict, product_name: str, path: Path) -> None:
     wav, tmp = OUT / "s.wav", OUT / "v.tmp.mp4"
     total = sum(STORY_DUR)
     story_sound(wav, total, sum(map(ord, theme["key"])))
-    data = {"imgs": [(HERE / "stories" / theme["key"] / f"{i}.jpg").as_uri() for i in range(1, 7)],
-            "cuts": theme["cuts"], "name": short_name(product_name), "dur": STORY_DUR}
+    from stories import CTA_HIGH
+    cuts = [{"img": (HERE / "stories" / theme["key"] / f"{n}.jpg").as_uri(), "a": a, "b": b, "h": h,
+             "high": theme["key"] in CTA_HIGH} for n, a, b, h in theme["short"]]
+    data = {"cuts": cuts, "name": short_name(product_name), "dur": STORY_DUR}
     ff = subprocess.Popen(
         ["ffmpeg", "-y", "-loglevel", "error", "-f", "image2pipe", "-c:v", "mjpeg", "-framerate", "30", "-i", "-", "-i", str(wav),
          "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p", "-c:v", "libx264", "-crf", "19", "-preset", "veryfast",
@@ -368,7 +370,7 @@ def cmd_generate() -> None:
             body, tags = d["body"], d.get("hashtags") or []
         item = {**product, "theme": theme["key"], "theme_name": theme["name"], "cat": theme["cat"]}
         if theme.get("story"):
-            item["thumb_ms"] = 2500  # 대표사진: 첫 컷 자막이 다 보이는 순간
+            item["thumb_ms"] = 1000  # 대표사진: 상품과 자막이 보이는 첫 컷
 
     if not ok_link(item["link"]):
         raise SystemExit("파트너스 링크 형식이 아니어서 멈춥니다.")

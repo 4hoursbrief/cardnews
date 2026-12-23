@@ -1,45 +1,40 @@
 <!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><style>
 *{margin:0;box-sizing:border-box}
-body{width:1080px;height:1920px;overflow:hidden;background:#000;font-family:"Noto Sans CJK KR",sans-serif;word-break:keep-all;color:#fff}
-.cut{position:absolute;inset:0;opacity:0;overflow:hidden}
-.cut img{position:absolute;left:0;top:0;width:1080px;height:1920px;object-fit:cover;will-change:transform}
-.shade{position:absolute;inset:0;background:linear-gradient(#000a 0,#000a 18%,#0008 32%,#0000 46%,#0000 66%,#0008 84%,#0009 100%)}
-.cap{position:absolute;left:70px;right:70px;top:440px;text-shadow:0 4px 26px #000d}
-.cap .a{font-size:74px;font-weight:700;letter-spacing:-.03em;color:#f3eee4;line-height:1.2}
-.cap .b{font-size:108px;font-weight:900;letter-spacing:-.045em;color:#FFD34E;line-height:1.15;margin-top:8px}
-.num{position:absolute;left:70px;top:120px;font-size:30px;font-weight:700;color:#fff;background:#0007;border-radius:999px;padding:6px 20px;letter-spacing:.02em}
-.prod{position:absolute;left:60px;right:60px;bottom:350px;font-size:40px;font-weight:800;line-height:1.3;color:#1b1b1b;background:#FFD34E;border-radius:28px;padding:20px 32px;opacity:0;letter-spacing:-.03em;box-shadow:0 18px 50px #0008}
-.cta{position:absolute;left:50px;right:50px;bottom:350px;text-align:center;font-size:50px;font-weight:800;background:#fff;color:#111;border-radius:999px;padding:26px 20px;opacity:0;box-shadow:0 18px 50px #0008}
-.cta b{color:#E4573D}
-.prod small{display:block;font-size:28px;font-weight:700;color:#7a5a00;margin-bottom:4px}
-.bar{position:absolute;left:0;top:0;height:10px;background:#FFD34E}
-.ai{position:absolute;right:36px;bottom:300px;font-size:26px;color:#fffa;background:#0006;padding:5px 12px;border-radius:8px}
-</style></head><body>
-<div id="root"></div><div class="bar" id="bar"></div><div class="ai">AI로 만든 연출 그림</div>
+body{width:1080px;height:1920px;overflow:hidden;background:#161310;font-family:"Noto Sans CJK KR",sans-serif;word-break:keep-all;color:#fff}
+.cut{position:absolute;inset:0;display:none;overflow:hidden}
+.cut img{position:absolute;left:0;top:0;width:1080px;height:1920px;object-fit:cover;transform-origin:0 0}
+.cap{position:absolute;left:0;right:0;top:290px;text-align:center}
+.cap div{display:table;margin:0 auto;white-space:nowrap;font-weight:900;letter-spacing:-.04em;border-radius:22px;padding:4px 34px 10px;line-height:1.25}
+.cap .a{font-size:66px;background:#161310e6;color:#fff}
+.cap .b{font-size:102px;background:#FFD34E;color:#161310;margin-top:14px}
+.prod{position:absolute;left:90px;right:90px;top:565px;height:92px;line-height:92px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;font-size:40px;font-weight:800;background:#fff;color:#161310;border-radius:20px;padding:0 24px;box-shadow:0 12px 36px #0005}
+.cta{position:absolute;left:60px;right:60px;top:1520px;text-align:center;font-size:47px;font-weight:800;background:#161310f0;border-radius:999px;padding:24px 16px}
+.cta.high{top:690px}
+.cta b{color:#FFD34E}
+.ai{position:absolute;right:36px;bottom:235px;font-size:26px;color:#fffc;background:#0008;padding:5px 12px;border-radius:8px}
+</style></head><body><div id="root"></div><div class="ai">AI로 만든 연출 그림</div>
 <script>
-const D=window.DATA; // {imgs:[6], cuts:[[a,b]x6], name, dur:[...]}
-const root=document.getElementById('root');
-const dur=D.dur||[4.2,4.6,5,5.2,5.6,5.4]; const T=[];let acc=0;dur.forEach(d=>{T.push([acc,acc+d]);acc+=d});window.TOTAL=acc;
-// 컷마다 카메라 움직임: [시작확대, 끝확대, x이동, y이동, 기준점]
-const CAM=[[1.04,1.14,0,-30,'50% 60%'],[1.12,1.02,-40,0,'40% 55%'],[1.0,1.16,30,-20,'55% 45%'],[1.14,1.06,0,25,'50% 50%'],[1.03,1.12,-25,-15,'50% 55%'],[1.1,1.0,0,0,'50% 50%']];
-D.imgs.forEach((src,i)=>{const d=document.createElement('div');d.className='cut';d.id='c'+i;
- d.innerHTML=`<img src="${src}"><div class="shade"></div><div class="cap"><div class="a">${D.cuts[i][0]}</div><div class="b">${D.cuts[i][1]}</div></div>`+
- (i===3?`<div class="prod" id="prod"><small>오늘의 제품</small><span></span></div>`:'')+(i===5?`<div class="cta" id="cta">댓글에 <b>'링크'</b> 남기면 DM으로 보내드려요</div>`:'');root.appendChild(d)});
-const pn=document.querySelector('#prod span');if(pn)pn.textContent=D.name;
-const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),seg=(t,a,b)=>cl((t-a)/(b-a)),ease=x=>1-Math.pow(1-cl(x),3),io=x=>{x=cl(x);return x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2};
-const back=x=>{x=cl(x);return 1+2.4*Math.pow(x-1,3)+1.4*Math.pow(x-1,2)};
+// DATA={cuts:[{img,a,b,h,high}x4], name, dur:[4]}  h=그림에서 머리 맨 위 높이(자막이 얼굴을 가리지 않게 확대 기준을 정함)
+const D=window.DATA,root=document.getElementById('root'),N=D.cuts.length;
+window.TOTAL=D.dur.reduce((x,y)=>x+y,0);
+D.cuts.forEach((c,i)=>{const d=document.createElement('div');d.className='cut';d.id='c'+i;
+ d.innerHTML=`<img src="${c.img}"><div class="cap"><div class="a">${c.a}</div><div class="b">${c.b}</div></div>`+
+ (i===N-1?`<div class="prod"></div><div class="cta${c.high?' high':''}">댓글에 <b>'링크'</b> 남기면 DM으로 보내드려요</div>`:'');root.appendChild(d)});
+const chip=document.querySelector('.prod');chip.textContent=D.name;
+const cl=x=>Math.min(1,Math.max(0,x)),ease=x=>1-Math.pow(1-cl(x),3);
+const fit=(el,max,min)=>{let f=parseFloat(getComputedStyle(el).fontSize);while(el.scrollWidth>max&&f>min){f-=2;el.style.fontSize=f+'px'}};
+let fitted=false;
+function fitAll(){document.querySelectorAll('.cut').forEach(el=>{el.style.display='block';el.querySelectorAll('.cap div').forEach(x=>fit(x,1000,40));});
+ fit(chip,chip.clientWidth,28);fitted=true}
 window.seek=t=>{
- document.getElementById('bar').style.width=(1080*t/acc)+'px';
- T.forEach(([a,b],i)=>{const el=document.getElementById('c'+i);const f=.2;
-  let o=i===0?1:seg(t,a-f/2,a+f/2); if(i<5&&t>b-f/2)o=1-seg(t,b-f/2,b+f/2); el.style.opacity=(t<a-f/2||t>b+f/2)?0:o;
-  const u=seg(t,a-f/2,b+f/2),c=CAM[i],pk=i?.07*Math.pow(1-seg(t,a-f/2,a+.35),2):0,s=c[0]+(c[1]-c[0])*u+pk;const img=el.querySelector('img');
-  img.style.transformOrigin=c[4];img.style.transform=`translate(${c[2]*u}px,${c[3]*u}px) scale(${s})`;
-  const cap=el.querySelector('.cap'),ca=ease(seg(t,a+.02,a+.3)),cb=back(seg(t,a+.18,a+.5));
-  cap.children[0].style.opacity=ca;cap.children[0].style.transform=`translateY(${(1-ca)*30}px)`;
-  cap.children[1].style.opacity=cl(cb*1.5);cap.children[1].style.transform=`scale(${.85+.15*cb})`;cap.children[1].style.transformOrigin='0 50%';
- });
- const p=document.getElementById('prod');if(p){const v=back(seg(t,T[3][0]+.5,T[3][0]+.85));p.style.opacity=cl(v*1.5);p.style.transform=`translateY(${(1-v)*60}px)`}
- const c=document.getElementById('cta');if(c){const v=back(seg(t,T[5][0]+.7,T[5][0]+1.05));c.style.opacity=cl(v*1.5);c.style.transform=`scale(${.9+.1*v+.02*Math.sin(t*5)})`}
+ if(!fitted)document.fonts.ready.then(()=>{}),fitAll();
+ let a=0;D.cuts.forEach((c,i)=>{const el=document.getElementById('c'+i),d=D.dur[i],b=a+d,on=t>=a&&(t<b||i===N-1);
+ el.style.display=on?'block':'none';
+ if(on){const limit=i===N-1?(c.high?820:680):570,tight=c.h<limit+40,z=tight?.05:.08;
+  const u=ease((t-a)/d),s=i===0?1+z*(1-u)+.01:1.01+z*u;
+  const fy=Math.min(1150,Math.max(0,(s*c.h-limit)/(s-1)));
+  el.querySelector('img').style.transform=`translate(${(1-s)*540}px,${(1-s)*fy}px) scale(${s})`;
+  el.querySelector('.cap').style.transform=`scale(${i?.9+.1*ease((t-a)/.2):1})`;}
+ a=b;});
 };
-seek(0);
 </script></body></html>
