@@ -18,6 +18,8 @@ STATE = ROOT / "state" / "posted.json"
 PENDING = ROOT / "state" / "pending.json"
 REEL = ROOT / "out" / "reel.mp4"  # 저장소에 올리지 않는 작업용 파일
 REELS_ON = os.environ.get("REELS", "true").lower() != "false"
+# 슬라이드(캐러셀) 게시는 끔: 카드뉴스는 릴스 탭에만 올리고 프로필 격자에는 안 보이게. 다시 올리려면 CARDS=true
+CARDS_ON = os.environ.get("CARDS", "false").lower() == "true"
 KST = timezone(timedelta(hours=9))
 
 # 제목에 이 단어가 있으면 아예 후보에서 뺌 (쉼표로 추가 가능)
@@ -163,8 +165,25 @@ def cmd_publish() -> None:
         PENDING.unlink()
         return
 
-    media_id = instagram.publish_carousel(urls, job["caption"])
     history = load_state()
+    if not CARDS_ON:  # 릴스로만 게시
+        if not REELS_ON:
+            print("슬라이드와 릴스가 모두 꺼져 있어 게시하지 않습니다.")
+            PENDING.unlink()
+            return
+        from cardnews import reel
+        if not REEL.exists():  # 다른 실행에서 만든 카드면 영상을 다시 만듦
+            reel.make_reel([ROOT / p for p in job["images"]], REEL)
+        reel.check_video(REEL)
+        # 여기서 실패하면 실행이 실패로 표시되어 알 수 있음
+        reel_id = instagram.publish_reel(REEL, job["caption"], False)
+        history.append({**job, "reel_id": reel_id, "published": datetime.now(KST).isoformat()})
+        save_state(history)
+        PENDING.unlink()
+        print("릴스 게시 완료(격자에는 안 보임), media id:", reel_id)
+        return
+
+    media_id = instagram.publish_carousel(urls, job["caption"])
     entry = {**job, "media_id": media_id, "published": datetime.now(KST).isoformat()}
     history.append(entry)
     save_state(history)
