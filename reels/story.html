@@ -8,32 +8,40 @@ body{width:1080px;height:1920px;overflow:hidden;background:#161310;font-family:"
 .cap .a{font-size:66px;background:#161310e6;color:#fff}
 .cap .b{font-size:102px;background:#FFD34E;color:#161310;margin-top:14px}
 .prod{position:absolute;left:90px;right:90px;top:565px;height:92px;line-height:92px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;font-size:40px;font-weight:800;background:#fff;color:#161310;border-radius:20px;padding:0 24px;box-shadow:0 12px 36px #0005}
-.cta{position:absolute;left:60px;right:60px;top:1520px;text-align:center;font-size:47px;font-weight:800;background:#161310f0;border-radius:999px;padding:24px 16px}
-.cta.high{top:690px}
+.cta{position:absolute;left:60px;right:60px;top:670px;height:84px;line-height:80px;white-space:nowrap;text-align:center;font-size:43px;font-weight:800;background:#161310f0;border-radius:999px;padding:0 16px}
 .cta b{color:#FFD34E}
-.ai{position:absolute;right:36px;bottom:235px;font-size:26px;color:#fffc;background:#0008;padding:5px 12px;border-radius:8px}
-</style></head><body><div id="root"></div><div class="ai">AI로 만든 연출 그림</div>
+/* 광고·가상인물 표시: 영상 내내, 인물 가까이, 인스타 하단 글·오른쪽 버튼에 안 가리는 자리 */
+.ai{position:absolute;left:36px;top:1400px;z-index:2;font-size:34px;font-weight:800;color:#fff;background:#161310e6;border:3px solid #FFD34E;padding:4px 18px 8px;border-radius:12px}
+</style></head><body><div id="root"></div><div class="ai">광고 · AI 가상인물</div>
 <script>
-// DATA={cuts:[{img,a,b,h,high}x4], name, dur:[4]}  h=그림에서 머리 맨 위 높이(자막이 얼굴을 가리지 않게 확대 기준을 정함)
+// DATA={cuts:[{img,a,b,h}x4], name, dur:[4], focus:[x,y,배율]}  h=그림에서 머리 맨 위 높이(자막이 얼굴을 가리지 않게 확대 기준을 정함)
+// focus=첫 0.9초에 크게 보여줄 상품 위치
 const D=window.DATA,root=document.getElementById('root'),N=D.cuts.length;
 window.TOTAL=D.dur.reduce((x,y)=>x+y,0);
 D.cuts.forEach((c,i)=>{const d=document.createElement('div');d.className='cut';d.id='c'+i;
  d.innerHTML=`<img src="${c.img}"><div class="cap"><div class="a">${c.a}</div><div class="b">${c.b}</div></div>`+
- (i===N-1?`<div class="prod"></div><div class="cta${c.high?' high':''}">댓글에 <b>'링크'</b> 남기면 DM으로 보내드려요</div>`:'');root.appendChild(d)});
+ (i===N-1?`<div class="prod"></div><div class="cta">댓글에 <b>'링크'</b> 남기면 DM으로 보내드려요</div>`:'');root.appendChild(d)});
 const chip=document.querySelector('.prod');chip.textContent=D.name;
 const cl=x=>Math.min(1,Math.max(0,x)),ease=x=>1-Math.pow(1-cl(x),3);
 const fit=(el,max,min)=>{let f=parseFloat(getComputedStyle(el).fontSize);while(el.scrollWidth>max&&f>min){f-=2;el.style.fontSize=f+'px'}};
 let fitted=false;
 function fitAll(){document.querySelectorAll('.cut').forEach(el=>{el.style.display='block';el.querySelectorAll('.cap div').forEach(x=>fit(x,1000,40));});
  fit(chip,chip.clientWidth,28);fitted=true}
+const CLOSE=.9; // 첫 0.9초: 상품 확대
 window.seek=t=>{
  if(!fitted)document.fonts.ready.then(()=>{}),fitAll();
  let a=0;D.cuts.forEach((c,i)=>{const el=document.getElementById('c'+i),d=D.dur[i],b=a+d,on=t>=a&&(t<b||i===N-1);
  el.style.display=on?'block':'none';
- if(on){const limit=i===N-1?(c.high?820:680):570,tight=c.h<limit+40,z=tight?.05:.08;
-  const u=ease((t-a)/d),s=i===0?1+z*(1-u)+.01:1.01+z*u;
-  const fy=Math.min(1150,Math.max(0,(s*c.h-limit)/(s-1)));
-  el.querySelector('img').style.transform=`translate(${(1-s)*540}px,${(1-s)*fy}px) scale(${s})`;
+ if(on){const img=el.querySelector('img');
+  if(i===0&&D.focus&&t<CLOSE){
+   const [fx,fy,z]=D.focus,s=z*(1+.05*ease(t/CLOSE));
+   const tx=Math.min(0,Math.max(1080*(1-s),540-s*fx)),ty=Math.min(0,Math.max(1920*(1-s),1100-s*fy));
+   img.style.transform=`translate(${tx}px,${ty}px) scale(${s})`;
+  }else{
+   const limit=i===N-1?790:570,tight=c.h<limit+40,z=tight?.05:.08;
+   const u=ease((t-a)/d),s=i===0?1+z*(1-cl((t-CLOSE)/(d-CLOSE)))+.01:1.01+z*u;
+   const fy=Math.min(1150,Math.max(0,(s*c.h-limit)/(s-1)));
+   img.style.transform=`translate(${(1-s)*540}px,${(1-s)*fy}px) scale(${s})`;}
   el.querySelector('.cap').style.transform=`scale(${i?.9+.1*ease((t-a)/.2):1})`;}
  a=b;});
 };

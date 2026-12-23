@@ -27,6 +27,7 @@ sys.path[:0] = [str(ROOT), str(HERE)]
 OUT, STATE, READY = HERE / "out", ROOT / "state" / "reels.json", HERE / "ready"
 KST = timezone(timedelta(hours=9))
 AD = "[광고] 이 게시물은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다."
+VIRTUAL = "인공지능(AI)을 기반으로 생성된 가상인물이 포함된 게시물입니다."
 PAGE_URL = os.environ.get("LINK_PAGE_URL", "")
 
 # 상품 이름에 있으면 쓰지 않음 (식품·영양제·의료기기·중고 등)
@@ -160,7 +161,7 @@ def write_script(theme: dict, product: dict) -> dict:
 def build_caption(no: int, name: str, body: str, tags: list[str]) -> str:
     tags = [t for t in tags if isinstance(t, str) and re.fullmatch(r"#[가-힣A-Za-z0-9_]{1,20}", t) and not any(w in t for w in BAN)]
     tags = list(dict.fromkeys(tags + ["#쿠팡추천", "#생활꿀템", "#꿀템추천"]))[:5]
-    return (f"{AD}\n\n{body.strip()}\n\n제품: {name}\n댓글에 '링크'라고 남겨 주시면 DM으로 보내드려요.\n프로필 링크 {no}번에서도 볼 수 있어요.\n\n"
+    return (f"{AD}\n{VIRTUAL}\n\n{body.strip()}\n\n제품: {name}\n댓글에 '링크'라고 남겨 주시면 DM으로 보내드려요.\n프로필 링크 {no}번에서도 볼 수 있어요.\n\n"
             f"AI로 만든 그림과 대본이에요. 구매 전 상품 페이지를 꼭 확인하세요.\n\n{' '.join(tags)}")[:2200]
 
 
@@ -199,8 +200,9 @@ STORY_TAGS = {"자취·살림": ["#자취템", "#살림꿀템"], "주방·홈카
 
 
 def story_body(theme: dict) -> str:
-    c = theme["cuts"]
-    return f"{c[0][0]} {c[0][1]}\n{c[1][0]} {c[1][1]}\n{c[3][0]} {c[3][1]}, {c[4][0]} {c[4][1]}\n{c[5][0]} {c[5][1]}"
+    """게시 본문: 첫 줄은 영상 첫 자막(질문형 한마디), 아래는 장면 두 줄."""
+    c = theme["short"]
+    return f"{c[0][1]} {c[0][2]} 👀\n\n✔ {c[1][1]} {c[1][2]}\n✔ {c[3][1]} {c[3][2]}"
 
 
 def short_name(name: str) -> str:
@@ -247,10 +249,9 @@ def render_story(theme: dict, product_name: str, path: Path) -> None:
     wav, tmp = OUT / "s.wav", OUT / "v.tmp.mp4"
     total = sum(STORY_DUR)
     story_sound(wav, total, sum(map(ord, theme["key"])))
-    from stories import CTA_HIGH
-    cuts = [{"img": (HERE / "stories" / theme["key"] / f"{n}.jpg").as_uri(), "a": a, "b": b, "h": h,
-             "high": theme["key"] in CTA_HIGH} for n, a, b, h in theme["short"]]
-    data = {"cuts": cuts, "name": short_name(product_name), "dur": STORY_DUR}
+    cuts = [{"img": (HERE / "stories" / theme["key"] / f"{n}.jpg").as_uri(), "a": a, "b": b, "h": h}
+            for n, a, b, h in theme["short"]]
+    data = {"cuts": cuts, "name": short_name(product_name), "dur": STORY_DUR, "focus": theme["focus"]}
     ff = subprocess.Popen(
         ["ffmpeg", "-y", "-loglevel", "error", "-f", "image2pipe", "-c:v", "mjpeg", "-framerate", "30", "-i", "-", "-i", str(wav),
          "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p", "-c:v", "libx264", "-crf", "19", "-preset", "veryfast",
@@ -370,7 +371,7 @@ def cmd_generate() -> None:
             body, tags = d["body"], d.get("hashtags") or []
         item = {**product, "theme": theme["key"], "theme_name": theme["name"], "cat": theme["cat"]}
         if theme.get("story"):
-            item["thumb_ms"] = 1000  # 대표사진: 상품과 자막이 보이는 첫 컷
+            item["thumb_ms"] = 1500  # 대표사진: 상품과 자막이 보이는 첫 컷 (확대 장면 다음)
 
     if not ok_link(item["link"]):
         raise SystemExit("파트너스 링크 형식이 아니어서 멈춥니다.")
