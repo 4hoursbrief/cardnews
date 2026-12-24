@@ -1,6 +1,8 @@
-"""코드로 그린 릴스 (B 3D, C 손그림, E 8비트). 마지막 장면에 상품 대표사진 1장.
+"""코드로 그린 릴스 (B 3D, C 손그림, E 8비트, P 콜라주). 마지막 장면에 상품 대표사진 1장.
 
-화면: <테마>_<b|c|e>.html (지금은 거품기만). 그림이 없는 테마는 기존 방식 그대로 만듭니다.
+상품을 올릴 때마다 B -> C -> E -> 콜라주 순서로 번갈아 씁니다 (상품이 바뀌어도 순서는 이어짐).
+화면: <테마>_<방식>.html 이 있으면 그것(거품기 B·C·E), 없으면 gen_<방식>.html + props.js 의 상품 그림.
+여기서 못 만드는 테마나 실패한 경우는 기존 방식(6컷 그림) 그대로 만듭니다.
 """
 from __future__ import annotations
 
@@ -14,18 +16,19 @@ import numpy as np
 import requests
 
 HERE = Path(__file__).parent
-STYLES = {"frother": ["b", "c", "e"]}  # 그 테마를 올릴 때마다 B -> C -> E 순서
+ORDER = ["b", "c", "e", "p"]  # 상품 릴스를 올릴 때마다 이 순서
+THEMES_DRAWN = {"slimcart", "lint", "sensorlight", "airfryer", "frother", "mealprep", "monitor",
+                "yogamat", "cable", "babyfood", "petfountain", "pawcup"}  # props.js 에 그림이 있는 테마
 PHOTO_ON = True  # False 로 바꾸면 사진 없이 만듭니다
 R, TOTAL = 44100, 10.0
 N = int(R * TOTAL)
 
 
 def style_for(key: str, history: list[dict]) -> str | None:
-    order = STYLES.get(key)
-    if not order:
+    if key not in THEMES_DRAWN:
         return None
-    done = sum(1 for h in history if h.get("theme") == key and h.get("style"))
-    return order[done % len(order)]
+    done = sum(1 for h in history if h.get("style"))
+    return ORDER[done % len(ORDER)]
 
 
 def fetch_photo(url: str) -> str | None:
@@ -53,7 +56,8 @@ def fetch_photo(url: str) -> str | None:
 
 
 # ---------- 소리 (직접 합성) ----------
-def sound(style: str, path: Path) -> None:
+def sound(style: str, path: Path, key: str = "frother") -> None:
+    milk = key == "frother"  # 거품기에만 쓰는 효과음(퐁당·모터·거품)
     rng = np.random.default_rng(5)
     m = np.zeros(N)
     hz = lambda k: 440 * 2 ** ((k - 69) / 12)
@@ -107,13 +111,13 @@ def sound(style: str, path: Path) -> None:
                 add(bar * 2.5 + j * .5, tone(hz(ch[1 + j % 3] + 12), .9, 5), .05)
         whoosh(.35)
         whoosh(2.4, .3)
-        add(2.72, sweep(500, 140, .18, 18), .5)  # 퐁당
+        add(2.72, sweep(500, 140, .18, 18), .5 if milk else .3)  # 퐁당
         t = tt(2.8)
         ph = np.cumsum(190 + 25 * np.sin(2 * np.pi * 3 * t)) / R
         motor = (np.sin(2 * np.pi * ph) + .5 * np.sin(4 * np.pi * ph) + .3 * np.sin(6 * np.pi * ph)) * (1 + .3 * np.sin(2 * np.pi * 31 * t)) \
             + noise(2.8, 5, lambda u: np.ones_like(u)) * .5
-        add(2.8, motor * np.minimum(1, t / .25) * np.minimum(1, (2.8 - t) / .3), .1)
-        for _ in range(150):
+        add(2.8, motor * np.minimum(1, t / .25) * np.minimum(1, (2.8 - t) / .3), .1 if milk else 0)
+        for _ in range(150 if milk else 24):
             u = rng.random()
             add(2.9 + u * 3.2, pop(rng.uniform(500, 1900)), .05 + .1 * rng.random())
         whoosh(5.7)
@@ -141,11 +145,35 @@ def sound(style: str, path: Path) -> None:
         for t_ in (2.5, 5.2, 7.4):
             whoosh(t_ + .05, .3)
         t = tt(1.4)
-        add(3.6, np.sin(2 * np.pi * 210 * t) * (1 + .6 * np.sin(2 * np.pi * 26 * t)) * np.minimum(1, t / .1) * np.minimum(1, (1.4 - t) / .2), .07)
-        for i in range(34):
+        add(3.6, np.sin(2 * np.pi * 210 * t) * (1 + .6 * np.sin(2 * np.pi * 26 * t)) * np.minimum(1, t / .1) * np.minimum(1, (1.4 - t) / .2), .07 if milk else 0)
+        for i in range(34 if milk else 10):
             add(3.45 + i * .045, pop(rng.uniform(600, 1500)), .09)
         ding(6.25, (84, 88, 91), .13, .18)
         ding(7.75, (76, 79, 84), .14)
+    elif style == "p":
+        tune = (72, 76, 79, 76, 81, 79, 76, 74)
+        roots = (48, 45, 41, 43, 48)
+        def pluck(k, d=.35, dec=11):
+            return tone(hz(k), d, dec, (1, 0, 0, .2))
+        for i in range(20):
+            t_ = i * .5
+            add(t_, sweep(150, 60, .16, 24), .34)
+            add(t_ + .25, noise(.05, 2, decay(5)), .07)
+            add(t_, pluck(roots[(i // 4) % 5], .45, 6), .2)
+            add(t_ + .25, pluck(roots[(i // 4) % 5] + 12, .3, 9), .09)
+            add(t_, pluck(tune[i % 8]), .1)
+            add(t_ + .25, pluck(tune[(i + 3) % 8]), .055)
+        for t_ in (0, .25, .42, .6, 1.2, 2.65, 3.35, 5.05, 5.9, 7.45, 7.65, 8.1, 8.45):
+            add(t_, noise(.11, 3, decay(4)), .4)
+        for s0 in (2.35, 4.75, 7.15):
+            add(s0, noise(.3, 8, hann), .3)
+        if milk:
+            t = tt(1.35)
+            buzz = np.sign(np.sin(2 * np.pi * 155 * t)) * .5 + np.sin(2 * np.pi * 310 * t) * .4
+            add(3.55, buzz * np.minimum(1, t / .08) * np.minimum(1, (1.35 - t) / .15), .085)
+        for i in range(10):
+            add(5.1 + i * .11, pop(520 + i * 60), .2)
+        ding(8.3, (84, 88, 91), .13, .12)
     else:
         seq = [72, 0, 76, 0, 79, 76, 72, 0, 74, 0, 77, 0, 81, 77, 74, 0]
         for i in range(80):
@@ -192,8 +220,16 @@ def open_page(browser, key: str, style: str, name: str, photo: str | None):
     pg = browser.new_page(viewport={"width": 1080, "height": 1920})
     errors: list[str] = []
     pg.on("pageerror", lambda e: errors.append(str(e)))
-    pg.add_init_script(f"window.NAME={json.dumps(name, ensure_ascii=False)};window.PHOTO={json.dumps(photo)}")
-    pg.goto((HERE / f"{key}_{style}.html").as_uri())
+    from stories import STORIES
+
+    theme = next(t for t in STORIES if t["key"] == key)
+    data = {"key": key, "name": theme["name"], "cuts": theme["cuts"]}
+    pg.add_init_script(f"window.NAME={json.dumps(name, ensure_ascii=False)};window.PHOTO={json.dumps(photo)};"
+                       f"window.THEME={json.dumps(data, ensure_ascii=False)}")
+    page = HERE / f"{key}_{style}.html"
+    if not page.exists():
+        page = HERE / f"gen_{style}.html"
+    pg.goto(page.as_uri())
     pg.evaluate("document.fonts.ready")
     pg.evaluate("window.ready")
     if errors:
@@ -226,7 +262,7 @@ def render(key: str, style: str, name: str, photo: str | None, path: Path) -> No
 
     path.parent.mkdir(exist_ok=True)
     wav, tmp = path.parent / "s.wav", path.parent / "v.tmp.mp4"
-    sound(style, wav)
+    sound(style, wav, key)
     ff = subprocess.Popen(
         ["ffmpeg", "-y", "-loglevel", "error", "-f", "image2pipe", "-c:v", "mjpeg", "-framerate", "30", "-i", "-", "-i", str(wav),
          "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p", "-c:v", "libx264", "-crf", "19", "-preset", "veryfast",
