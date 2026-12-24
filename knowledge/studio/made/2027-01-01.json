@@ -1,0 +1,60 @@
+{
+ "topic": "아침 해는 왜 붉게 보일까? 🌅",
+ "narration": [
+  "아침 해는 왜 붉게 보일 때가 있을까요?",
+  "햇빛에는 여러 색의 빛이 섞여 있어요.",
+  "해가 낮으면 빛이 공기를 더 길게 지나요.",
+  "가는 동안 파란빛은 많이 흩어져 나가요.",
+  "남은 붉은빛 계열이 눈에 주로 들어와요.",
+  "선글라스를 써도 해를 똑바로 보진 마세요."
+ ],
+ "captions": [
+  [
+   "아침 해는 왜",
+   "붉게 보일까요?"
+  ],
+  [
+   "햇빛 속에는",
+   "여러 색이 있어요"
+  ],
+  [
+   "해가 낮으면 빛은",
+   "공기를 길게 지나요"
+  ],
+  [
+   "파란빛은",
+   "많이 흩어져요"
+  ],
+  [
+   "남은 붉은빛이",
+   "눈에 주로 들어와요"
+  ],
+  [
+   "선글라스를 써도",
+   "똑바로 보면 안 돼요"
+  ]
+ ],
+ "tags": [
+  "해돋이",
+  "여러 색",
+  "긴 여행",
+  "산란",
+  "붉은빛",
+  "눈 조심"
+ ],
+ "post_caption": "새해 첫 해도 다른 날의 아침 해처럼 붉게 보일 수 있어요. 햇빛이 두꺼운 공기층을 지나오기 때문이에요. 선글라스를 써도 해를 똑바로 쳐다보지 마세요. 🌅",
+ "hashtags": [
+  "#생활과학",
+  "#해돋이",
+  "#새해",
+  "#빛의산란",
+  "#과학상식"
+ ],
+ "sources": [
+  "https://metoffice.gov.uk/learning/optics/why-is-the-sunset-red",
+  "https://www.meteoswiss.admin.ch/weather/weather-and-climate-from-a-to-z/red-skies-at-sunrise-and-sunset.html",
+  "https://www.rmg.co.uk/stories/space-astronomy/why-sky-blue",
+  "https://my.clevelandclinic.org/health/diseases/solar-retinopathy"
+ ],
+ "code": "const BG=[[30,28,72],[138,122,180],[248,176,140]];\nconst FX='dust';\n\nconst SCENES=(()=>{\nconst HALO=glow([255,140,80],128), HALOY=glow([255,225,140],128), HALOB=glow([110,180,255],96);\nconst INK='#3a2340';\nconst SPEC=['#ff4d4d','#ff9a3c','#ffe14a','#5fd96b','#49a8ff','#5566e8','#a866e0'];\nconst TWINKLES=Array.from({length:14},()=>[140+rnd()*800,690+rnd()*210,rnd()*6]);\nconst MOL=Array.from({length:12},(_,i)=>[280+(i%4)*165+rnd()*50,880+((i/4)|0)*185+rnd()*50,rnd()*6]);\n\nfunction line(x1,y1,x2,y2,c,w,a=1){if(a<=0)return;g.save();g.globalAlpha*=a;g.lineCap='round';g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke();g.restore()}\nfunction smile(x,y,s){g.save();g.translate(x,y);g.scale(s,s);\n circle(-38,-8,11,INK);circle(38,-8,11,INK);circle(-34,-12,4,'#fff');circle(42,-12,4,'#fff');\n circle(-65,20,17,'#ff6f7d',.5);circle(65,20,17,'#ff6f7d',.5);\n path('M-22 18Q0 44 22 18','',INK,8);g.restore()}\nfunction sun(x,y,r,col,t,face=true){\n dot(col==='#ff6a45'?HALO:HALOY,x,y,r*2.1,.85);\n for(let i=0;i<10;i++){const a=i*TAU/10+t*.3,k=1.25+Math.sin(t*3+i)*.06;line(x+Math.cos(a)*r*k,y+Math.sin(a)*r*k,x+Math.cos(a)*r*(k+.2),y+Math.sin(a)*r*(k+.2),col,r*.09)}\n circle(x,y,r,col);if(face)smile(x,y,r/125)}\nfunction cloud(x,y,s,c){g.save();g.translate(x,y);g.scale(s,s);circle(-60,10,42,c);circle(0,-15,62,c);circle(65,8,46,c);rr(-102,8,213,46,23,c);g.restore()}\nfunction mol(x,y,s,t){g.save();g.translate(x,y+Math.sin(t*2+s)*7);circle(0,0,34,'#e9f4ff');ring(0,0,34,'#8fb4da',6);circle(-11,-4,5,INK);circle(11,-4,5,INK);path('M-9 10Q0 18 9 10','',INK,4);g.restore()}\nfunction wave(x1,y1,x2,y2,c,t,k=1,w=14){if(k<=0)return;const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy)||1,nx=-dy/L,ny=dx/L;\n g.save();g.lineCap='round';g.lineJoin='round';g.strokeStyle=c;g.lineWidth=w;g.beginPath();\n for(let i=0;i<=60;i++){const q=i/60*k,o=Math.sin(q*L/16-t*9)*13;const x=x1+dx*q+nx*o,y=y1+dy*q+ny*o;i?g.lineTo(x,y):g.moveTo(x,y)}\n g.stroke();g.restore()}\nfunction eye(x,y,s,blink){g.save();g.translate(x,y);g.scale(s,s*(1-blink*.85));\n path('M-140 0Q0 -160 140 0Q0 125 -140 0Z','#fff',INK,12);circle(-22,0,64,'#8a5230');circle(-28,0,32,'#1c1010');circle(-8,-22,15,'#fff');\n path('M-140 0Q0 -160 140 0','',INK,18);g.restore()}\nfunction cross(x,y,s){if(s<=0)return;g.save();g.translate(x,y);g.scale(s,s);\n circle(0,0,100,'#fff',.92);ring(0,0,100,'#e8384f',24);line(-68,-68,68,68,'#e8384f',24);g.restore()}\n\nreturn [\n // 장면0: 해돋이\n (u,p,t)=>{const rise=out(ramp(u,0,2.6)),y=lerp(1330,1010,rise);\n  TWINKLES.forEach(([x,yy,s])=>circle(x,yy,4+Math.sin(t*3+s)*2,'#fff',.8*(1-rise*.6)));\n  sun(540,y,175,'#ff6a45',t);\n  cloud(250+Math.sin(t*.5)*30,850,.95,'#ffc2b0');cloud(820-Math.sin(t*.6)*30,780,.75,'#ffd3c2');\n  path('M90 1250Q270 1120 470 1250Q560 1300 640 1260Q810 1130 990 1230L990 1460L90 1460Z','#6b4a86','#4c3267',7);\n  path('M90 1340Q330 1250 560 1350Q760 1420 990 1320L990 1460L90 1460Z','#3f2c5c','#2d1e45',7);\n  for(let i=0;i<3;i++){const x=200+((t*60+i*75)%680),by=930+i*35+Math.sin(t*2+i)*14,f=Math.sin(t*8+i)*14;path(`M${x-26} ${by-f}Q${x-10} ${by-14} ${x} ${by}Q${x+10} ${by-14} ${x+26} ${by-f}`,'',INK,7)}},\n\n // 장면1: 여러 색\n (u,p,t)=>{sun(225,800,100,'#ffd23f',t);\n  const a=ramp(u,.2,.9),b=ramp(u,.9,1.7);\n  line(290,865,lerp(290,455,a),lerp(865,1060,a),'#fff',44);\n  SPEC.forEach((c,i)=>{const ex=920,ey=900+i*84;if(b>0){line(530,1095,lerp(530,ex,b),lerp(1095,ey,b),c,30);\n    const q=(t*.7+i*.13)%1;if(b>=1)circle(lerp(530,ex,q),lerp(1095,ey,q),10,'#fff',.9);\n    circle(ex+22,ey,34*back(ramp(u,1.5+i*.08,1.9+i*.08)),c)}});\n  path('M470 930L640 1220L300 1220Z','rgba(215,240,255,.7)','#fff',11);\n  smile(470,1150,.8);\n  for(let i=0;i<3;i++){const q=(t*1.1+i/3)%1;if(a>=1)circle(lerp(290,455,q),lerp(865,1060,q),9,'#ffd23f')}},\n\n // 장면2: 긴 여행\n (u,p,t)=>{const ox=700,oy=1250,R=600,Ra=760,m=io(ramp(u,.5,2.6)),an=m*1.54;\n  const dx=-Math.sin(an),dy=-Math.cos(an),c=Math.cos(an),len=-R*c+Math.sqrt(R*R*c*c+Ra*Ra-R*R);\n  g.save();g.beginPath();g.rect(90,660,900,800);g.clip();\n  circle(ox,oy+R,Ra,'#a9dcff',.65);ring(ox,oy+R,Ra,'#fff',7,.9);\n  circle(ox,oy+R,R,'#62b86a');ring(ox,oy+R,R,'#3d8a4b',10);\n  g.restore();\n  const sx=ox+dx*(len+85),sy=oy+dy*(len+85);\n  line(sx,sy,ox,oy-20,'#ffe680',18);\n  line(ox+dx*len,oy+dy*len,ox,oy-20,'#ff8a3c',30);\n  for(let i=0;i<4;i++){const q=(t*.8+i/4)%1;circle(lerp(sx,ox,q),lerp(sy,oy-20,q),11,'#fff')}\n  sun(sx,sy,58,m>.6?'#ff6a45':'#ffd23f',t);\n  circle(ox,oy-20,36,'#ffd9b8');smile(ox,oy-20,.4);\n  rr(230,1360,620,52,26,'rgba(255,255,255,.75)');\n  rr(230,1360,620*len/466,52,26,'#ff8a3c','#fff',6)},\n\n // 장면3: 산란\n (u,p,t)=>{sun(150,1070,58,'#ffd23f',t,false);\n  MOL.forEach(([x,y,s])=>mol(x,y,s,t));\n  [['#ff5a4d',1030],['#ff9a3c',1075],['#ffd84a',1120]].forEach(([c,y],i)=>wave(230,y,960,y,c,t+i,ramp(u,0,1.1),12));\n  [1,5,6,2,9,10].forEach((n,i)=>{const [mx,my]=MOL[n];\n   for(let k=0;k<3;k++){const q=(t*.75+i*.17+k/3)%1,a=ramp(u,.5,1);\n    let x,y,al=a;\n    if(q<.4){const v=q/.4;x=lerp(230,mx,v);y=lerp(1070,my,v)}\n    else{const v=(q-.4)/.6,d=(my<1070?-1:1)*(1.1+Math.sin(i*3+k*2)*.6)+(k-1)*.5;x=mx+Math.cos(d)*v*240;y=my+Math.sin(d)*v*240;al=a*(1-v)}\n    dot(HALOB,x,y,44,al);circle(x,y,15,'#2f8fff',al)}})},\n\n // 장면4: 붉은빛\n (u,p,t)=>{sun(215,1050,110,'#ff6a45',t);\n  const k=io(ramp(u,.2,1.4));\n  [['#ff4d4d',-60],['#ff8a3c',0],['#ffc93c',60]].forEach(([c,o],i)=>wave(335,1050+o,715,1050+o*.6,c,t+i*.4,k,18));\n  [-1,1].forEach(s=>{for(let i=0;i<5;i++){const q=(t*.55+i/5)%1;circle(400+q*230+Math.sin(i+t)*15,1050+s*(100+q*230),14,'#49a8ff',ramp(u,.4,1)*(1-q))}});\n  dot(HALO,840,1050,240,ramp(u,1.1,1.8));\n  const b=(t%2.8);eye(845,1050,1,b<.2?Math.sin(b/.2*Math.PI):0);\n  cloud(540,1370+Math.sin(t)*8,.8,'#ffd3c2')},\n\n // 장면5: 눈 조심\n (u,p,t)=>{sun(820,800,105,'#ff6a45',t,false);\n  const x=350,y=1200;\n  circle(x,y,210,'#ffd9b8');ring(x,y,210,'#c98d6a',9);\n  path('M145 1155C150 940 540 930 560 1150C470 1075 390 1095 350 1050C310 1100 220 1090 145 1155Z','#5a3826','#3a2320',8);\n  const d=out(ramp(u,0,.7)),gy=lerp(960,1170,d);\n  [-92,92].forEach(o=>{rr(x+o-78,gy-46,156,104,40,'#26243a','#111020',10);line(x+o-42,gy-18,x+o-5,gy-28,'#fff',11,.65)});\n  line(x-14,gy-10,x+14,gy-10,'#111020',13);\n  circle(x-135,1275,30,'#ff6f7d',.45);circle(x+135,1275,30,'#ff6f7d',.45);\n  path(`M${x-38} 1325Q${x} 1300 ${x+38} 1325`,'',INK,10);\n  g.save();g.setLineDash([28,26]);g.lineDashOffset=-t*70;line(500,1090,740,875,'#fff',14,ramp(u,.6,1));g.restore();\n  cross(625,985,back(ramp(u,1.1,1.6))*(1+Math.sin(t*6)*.04));\n  const w=back(ramp(u,1.6,2.1));if(w>0){g.save();g.translate(795,1290+Math.sin(t*3)*8);g.scale(w,w);\n   path('M0 -120L125 100L-125 100Z','#ffd83d',INK,14);line(0,-45,0,25,INK,24);circle(0,65,15,INK);g.restore()}}\n];\n})();\n\nconst SFX=[[0,.3,'air',1.8],[0,2.2,'bell',79],[1,.9,'zap'],[1,1.6,'bell',88],[2,.6,'hum',1.8],[3,.6,'air',1.4],[3,1.4,'drop'],[4,1.3,'bell',84],[5,1.15,'boom'],[5,1.7,'drop']];\n"
+}
