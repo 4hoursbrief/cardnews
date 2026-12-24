@@ -1,0 +1,69 @@
+name: 지식 쇼츠 만들기
+
+# 앞으로 7일 중 비어 있는 날의 지식 영상(대본+그림)을 미리 채움. 게시는 '지식 쇼츠 자동 발행'이 함.
+on:
+  schedule:
+    - cron: "37 16 * * *"   # 한국시간 01:37
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "test=시험 영상 1편만 만들기(게시·목록 변경 없음), save=빈 날짜 채우기"
+        default: "test"
+        type: choice
+        options: ["test", "save"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: knowledge-make
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      TZ: Asia/Seoul
+      SAMPLE: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'test' }}
+      KNOWLEDGE_VOICE: ${{ vars.KNOWLEDGE_VOICE || 'F1' }}
+      KNOWLEDGE_MODEL: ${{ vars.KNOWLEDGE_MODEL }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 설치
+        run: |
+          pip install -r requirements.txt
+          python -m playwright install --with-deps chromium
+          sudo apt-get update >/dev/null && sudo apt-get install -y fonts-noto-cjk ffmpeg >/dev/null
+          npm install -g @anthropic-ai/claude-code
+
+      - name: 지식 영상 만들기
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+        run: python knowledge/studio/make.py
+
+      - name: 시험 영상 보관 (미리보기 브랜치)
+        if: env.SAMPLE == 'true'
+        run: |
+          mkdir -p "$RUNNER_TEMP/preview" && cp knowledge/studio/out/sample.* "$RUNNER_TEMP/preview/"
+          cd "$RUNNER_TEMP/preview"
+          git init -q && git config user.name "cardnews-bot" && git config user.email "cardnews-bot@users.noreply.github.com"
+          git add sample.mp4 sample.json && git commit -qm "시험 영상 ${GITHUB_RUN_NUMBER}"
+          git push -q "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:refs/heads/preview/${GITHUB_RUN_NUMBER}"
+
+      - name: 목록 저장
+        if: env.SAMPLE != 'true'
+        run: |
+          git config user.name "cardnews-bot"
+          git config user.email "cardnews-bot@users.noreply.github.com"
+          git add knowledge/schedule.json knowledge/studio/made 2>/dev/null || true
+          if git diff --cached --quiet; then echo "새로 만든 것 없음"; else
+            git commit -qm "지식 쇼츠 채우기 $(date +'%Y-%m-%d %H:%M')"
+            for i in 1 2 3 4 5; do git pull --rebase -q origin main && git push -q && exit 0; sleep $((i * 5)); done
+            exit 1
+          fi

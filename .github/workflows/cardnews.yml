@@ -27,7 +27,7 @@ concurrency:
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     env:
       TZ: Asia/Seoul
       BRAND_NAME: ${{ vars.BRAND_NAME || '오늘의 뉴스 카드' }}
@@ -41,6 +41,7 @@ jobs:
       # 지식 쇼츠: 낮 예약 실행이면 오늘 날짜로, 직접 실행은 날짜를 넣었을 때만
       NOON: ${{ github.event.schedule == '7 3 * * *' }}
       KNOWLEDGE_DATE: ${{ inputs.knowledge_date }}
+      KNOWLEDGE_VOICE: ${{ vars.KNOWLEDGE_VOICE || 'F1' }}
     steps:
       - uses: actions/checkout@v4
 
