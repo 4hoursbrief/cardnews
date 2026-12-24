@@ -3,3 +3,4 @@ beautifulsoup4>=4.12
 playwright>=1.48
 numpy>=1.26
 opencv-python-headless>=4.9
+supertonic>=1.3
