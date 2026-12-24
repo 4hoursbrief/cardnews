@@ -81,7 +81,8 @@ def pick_product(items: list[dict], theme: dict, used: set[str]) -> dict | None:
                 or any(w in flat for w in theme["no"])
                 or any(w in flat for w in BLOCK) or not 2000 <= price <= 80000 or not ok_link(p.get("productUrl", ""))):
             continue
-        good.append((not p.get("isRocket"), p.get("rank") or 99, {"id": str(p["productId"]), "name": name[:90], "link": p["productUrl"]}))
+        good.append((not p.get("isRocket"), p.get("rank") or 99, {"id": str(p["productId"]), "name": name[:90], "link": p["productUrl"],
+                                                                "image": str(p.get("productImage") or "")}))
     return min(good, key=lambda g: g[:2])[2] if good else None
 
 
@@ -333,6 +334,8 @@ def next_theme(history: list[dict]) -> list[dict]:
 
 
 def cmd_generate() -> None:
+    import drawn
+
     history = load()
     if os.environ.get("MIN_GAP", "true") == "true" and history:
         gap = now() - datetime.fromisoformat(history[-1]["published"])
@@ -347,6 +350,7 @@ def cmd_generate() -> None:
     ready = json.loads((READY / "queue.json").read_text("utf-8")) if (READY / "queue.json").exists() and os.environ.get("USE_READY", "true") == "true" else []
     job = next((q for q in ready if q["id"] not in used and (READY / q["file"]).exists()), None)
     virtual = False  # 실사 AI 인물이 나오는 영상이면 게시글에 표시
+    style = None  # 코드로 그린 방식(b·c·e)으로 만들었으면 기록
     if job:
         print("미리 만든 릴스 사용:", job["file"])
         video.write_bytes((READY / job["file"]).read_bytes())
@@ -367,8 +371,16 @@ def cmd_generate() -> None:
             return
         print("상품:", product["name"], "/ 주제:", theme["name"], theme["cat"])
         if theme.get("story"):
-            render_story(theme, product["name"], video)
-            virtual = theme.get("virtual", False)
+            style = drawn.style_for(theme["key"], history)
+            if style:
+                try:
+                    drawn.render(theme["key"], style, short_name(product["name"]), drawn.fetch_photo(product["image"]), video)
+                except Exception as e:  # noqa: BLE001 - 그림 방식이 실패하면 기존 방식으로
+                    print("::warning::그림 릴스를 만들지 못해 기존 방식으로 만듭니다:", str(e)[:200])
+                    style = None
+            if not style:
+                render_story(theme, product["name"], video)
+                virtual = theme.get("virtual", False)
             body, tags = story_body(theme), STORY_TAGS.get(theme["cat"], [])
         else:
             d = write_script(theme, product)
@@ -377,6 +389,8 @@ def cmd_generate() -> None:
         item = {**product, "theme": theme["key"], "theme_name": theme["name"], "cat": theme["cat"]}
         if theme.get("story"):
             item["thumb_ms"] = 1500  # 대표사진: 상품과 자막이 보이는 첫 컷 (확대 장면 다음)
+        if style:
+            item["style"] = style
 
     if not ok_link(item["link"]):
         raise SystemExit("파트너스 링크 형식이 아니어서 멈춥니다.")
@@ -435,7 +449,7 @@ def cmd_publish() -> None:
     ig._wait_ready(c["id"], tries=72)
     media_id = ig._post(f"{user}/media_publish", {"creation_id": c["id"]})["id"]
     history = load()
-    history.append({k: job[k] for k in ("no", "id", "name", "link", "theme", "theme_name")} | {"cat": job.get("cat", "")} | {"media_id": media_id, "published": now().isoformat()})
+    history.append({k: job[k] for k in ("no", "id", "name", "link", "theme", "theme_name")} | {"cat": job.get("cat", "")} | ({"style": job["style"]} if job.get("style") else {}) | {"media_id": media_id, "published": now().isoformat()})
     STATE.parent.mkdir(exist_ok=True)
     STATE.write_text(json.dumps(history, ensure_ascii=False, indent=1), "utf-8")
     print("게시 완료, media id:", media_id)

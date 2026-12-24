@@ -1,0 +1,79 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><style>body{margin:0;width:1080px;height:1920px;overflow:hidden}svg{display:block;font-family:"Noto Sans CJK KR",sans-serif}text{font-weight:900;letter-spacing:-.03em}.ln{fill:none;stroke:#23201d;stroke-width:11;stroke-linecap:round;stroke-linejoin:round}.red{stroke:#e4503a}.hl{fill:none;stroke:#FFD34E;stroke-linecap:round;opacity:.85}</style></head><body>
+<svg id="s" width="1080" height="1920" viewBox="0 0 1080 1920"><defs><filter id="boil" filterUnits="userSpaceOnUse" x="0" y="0" width="1080" height="1920"><feTurbulence id="tb" type="fractalNoise" baseFrequency="0.018" numOctaves="2" seed="1" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="9" xChannelSelector="R" yChannelSelector="G"/></filter></defs>
+<rect width="1080" height="1920" fill="#f8f4ea"/><g id="grid" stroke="#b9cbe0" stroke-width="2" opacity=".55"></g><g id="root"></g></svg><script>
+const NS='http://www.w3.org/2000/svg',root=document.getElementById('root');
+const cl=x=>Math.min(1,Math.max(0,x)),out=x=>1-Math.pow(1-cl(x),3),back=x=>{x=cl(x);return 1+2.7*Math.pow(x-1,3)+1.7*Math.pow(x-1,2)};
+for(let y=120;y<1920;y+=74)document.getElementById('grid').innerHTML+=`<line x1="0" y1="${y}" x2="1080" y2="${y}"/>`;
+const E=(tag,at,parent)=>{const e=document.createElementNS(NS,tag);for(const k in at)e.setAttribute(k,at[k]);parent.appendChild(e);return e};
+const paths=[],texts=[],scenes=[];let cur,art;
+const scene=(a,b)=>{const g=E('g',{},root);art=E('g',{filter:'url(#boil)'},g);cur={g,art,a,b};scenes.push(cur);return g};
+const P=(d,s,dur,cls='',extra={})=>{const e=E('path',{d,class:'ln '+cls,...extra},cur.art);paths.push({e,s,dur});return e};
+const HL=(d,s,dur,w)=>{const e=E('path',{d,class:'hl','stroke-width':w},cur.art);paths.push({e,s,dur});return e};
+const T=(str,x,y,size,s,fill='#23201d',max=980)=>{const e=E('text',{x,y,'font-size':size,'text-anchor':'middle',fill},cur.g);e.textContent=str;texts.push({e,x,y,s,max,size});return e};
+const ell=(x,y,rx,ry)=>`M${x-rx} ${y}C${x-rx} ${y-ry*1.33} ${x+rx} ${y-ry*1.33} ${x+rx} ${y}C${x+rx} ${y+ry*1.33} ${x-rx} ${y+ry*1.33} ${x-rx-4} ${y-6}`;
+// 1: 요일마다 한 잔
+scene(0,2.5);
+T('카페 라떼',540,330,88,0);HL('M190 505Q540 470 900 495',.1,.4,84);T('매일 사 드세요?',540,520,126,.12);
+[[215,820],[540,820],[865,820],[375,1190],[705,1190]].forEach(([x,y],i)=>{const s=.3+i*.2;
+ P(`M${x-96} ${y}H${x+96}L${x+82} ${y-34}H${x-84}Z`,s,.2);P(`M${x-84} ${y+6}L${x-58} ${y+236}H${x+58}L${x+86} ${y+4}`,s+.08,.25);P(`M${x-74} ${y+74}Q${x} ${y+88} ${x+74} ${y+72}M${x-66} ${y+154}Q${x} ${y+168} ${x+66} ${y+152}`,s+.2,.2,'',{'stroke-width':8});
+ T('월화수목금'[i],x,y+318,56,s+.2,'#6d645b')});
+P('M110 760C330 640 880 660 990 900C1080 1250 800 1600 500 1580C200 1560 20 1300 75 970C90 870 150 800 260 740',1.5,.55,'red',{'stroke-width':14});
+T('또…?',830,1700,120,1.95,'#e4503a');
+// 2: 거품기
+const mug=(s,dy=0)=>{P(ell(505,940+dy,235,52),s,.35);P(`M270 945+0L302 ${1340+dy}Q320 ${1412+dy} 420 ${1418+dy}H600Q695 ${1412+dy} 712 ${1340+dy}L742 ${945+dy}`.replace('945+0',945+dy),s+.2,.4);P(`M735 ${1030+dy}C905 ${1010+dy} 900 ${1290+dy} 718 ${1272+dy}`,s+.45,.25)};
+scene(2.5,5.2);
+HL('M150 440Q540 400 930 430',2.6,.35,96);T('우유가 몽글몽글',540,465,126,2.62);
+mug(2.6);P('M300 985Q505 1040 712 985',3.05,.25,'',{'stroke-width':8});
+P('M560 600Q566 572 600 578L646 590Q676 600 668 628L610 838Q600 866 570 858L528 846Q502 836 510 808Z',2.85,.4);P('M603 660L586 722',3.2,.15,'red',{'stroke-width':20});
+P('M549 850L505 1062',3.2,.2);P(ell(500,1078,52,17),3.35,.2);
+T('이 막대 하나로',255,720,62,3.3,'#23201d',440);P('M250 750C270 840 380 850 500 780M500 780l-52 4M500 780l-20 48',3.45,.35,'red');
+const swirl=E('g',{},cur.art);['M395 1090C390 1140 480 1165 560 1140','M610 1070C615 1020 520 1000 440 1022','M360 1080C350 1170 500 1215 640 1150'].forEach(d=>E('path',{d,class:'ln','stroke-width':8},swirl));
+const bubbles=[];let seed=3;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+for(let i=0;i<34;i++){const x=315+rnd()*380,y=975+rnd()*55,r=12+rnd()*24;bubbles.push({e:E('circle',{cx:x,cy:y,r,fill:'#fffdf8',class:'ln','stroke-width':5,style:'fill:#fffdf8'},cur.art),s:3.45+i*.045,x,y,r})}
+T('위잉—',845,900,76,3.6,'#e4503a',300);
+// 3: 거품 올린 한 잔
+scene(5.2,7.4);
+T('거품 올린 한 잔',540,340,80,5.3);HL('M170 510Q540 475 915 500',5.4,.3,90);T('집에서 홈카페',540,530,126,5.42);
+mug(5.25,120);P('M285 1062C230 1000 300 935 360 960C365 880 470 865 505 920C550 850 670 870 670 950C740 935 790 1005 725 1065Q505 1120 285 1062Z',5.65,.6,'',{style:'fill:#fffdf8'});
+const steam=E('g',{},cur.art);[[400,850],[510,815],[620,855]].forEach(([x,y],i)=>{const e=E('path',{d:`M${x} ${y}c-40-40 40-60 0-105s40-65 0-105`,class:'ln','stroke-width':8},steam);paths.push({e,s:6+i*.12,dur:.35})});
+[[170,880],[880,830],[900,1180]].forEach(([x,y],i)=>P(`M${x} ${y+55}C${x-90} ${y} ${x-55} ${y-70} ${x} ${y-22}C${x+55} ${y-70} ${x+90} ${y} ${x} ${y+55}`,6.2+i*.18,.35,'red'));
+// 4: 마무리
+scene(7.4,11);
+T('주말 아침',540,330,84,7.5);HL('M170 505Q540 465 915 495',7.6,.3,100);T('홈카페 오픈',540,525,148,7.6);
+let card=null;
+if(window.PHOTO){
+ card=E('g',{},cur.g);E('rect',{x:280,y:600,width:520,height:580,fill:'#fff',stroke:'#23201d','stroke-width':6},card);
+ E('image',{href:window.PHOTO,x:300,y:620,width:480,height:480,preserveAspectRatio:'xMidYMid meet'},card);
+ E('text',{x:540,y:1152,'font-size':46,'text-anchor':'middle',fill:'#23201d'},card).textContent='실제 상품 사진';
+ [[285,610,-32],[795,610,32]].forEach(([x,y,r])=>E('rect',{x:x-75,y:y-23,width:150,height:46,fill:'#FFD34E',opacity:.85,transform:`rotate(${r} ${x} ${y})`},card));
+ P('M95 1215Q540 1202 985 1218Q1000 1265 982 1315Q540 1328 100 1315Q85 1265 98 1218',8.0,.4);T(window.NAME,540,1280,42,8.15,'#23201d',840);
+ HL('M110 1440H970',8.3,.3,165);P('M80 1348Q540 1334 1000 1352Q1020 1440 1000 1522Q540 1538 82 1522Q60 1440 82 1348',8.35,.4);
+ T("댓글에 '링크' 남기면",540,1420,60,8.45);T('DM으로 보내드려요',540,1496,60,8.55);
+ T('그림은 연출이에요. 실제 상품은 사진과 링크에서 확인해 주세요',540,1600,30,8.9,'#6d645b');
+}else{
+P(ell(360,760,105,24),7.6,.25);P('M255 765L272 905Q280 940 325 942H395Q445 940 450 905L465 765M462 800C530 795 525 885 450 885',7.75,.35);
+P('M330 700c-20-22 18-32 0-55M385 700c-20-22 18-32 0-55',8,.25,'',{'stroke-width':7});
+P('M600 905C590 790 700 725 790 735C880 725 990 790 975 905C940 855 905 850 880 870C850 815 730 815 700 870C672 850 635 855 600 905ZM700 870l-28-90M880 870l28-90M790 838v-100',7.85,.55);
+P('M95 1010Q540 995 985 1012Q1000 1090 982 1140Q540 1155 100 1140Q85 1080 98 1012',8.15,.4);T(window.NAME,540,1090,44,8.3,'#23201d',840);
+HL('M110 1300H970',8.45,.3,200);P('M80 1200Q540 1180 1000 1202Q1020 1300 1000 1400Q540 1418 82 1400Q60 1300 82 1200',8.5,.4);
+T("댓글에 '링크' 남기면",540,1285,66,8.6);T('DM으로 보내드려요',540,1372,66,8.72);
+P('M540 1450v105M540 1555l-40-45M540 1555l40-45',9,.25,'red');T('그림은 연출이에요. 실제 상품은 링크에서 확인해 주세요',540,1650,30,9.1,'#6d645b');
+}
+// 광고 표시
+const lg=E('g',{},document.getElementById('s'));const lb=E('text',{x:1046,y:56,'font-size':34,'text-anchor':'end',fill:'#fff'},lg);lb.textContent='광고 · AI로 만든 연출 그림';
+let fitted=false;const lens=new Map();
+function init(){scenes.forEach(s=>s.g.style.display='');texts.forEach(o=>{const w=o.e.getComputedTextLength();if(w>o.max)o.e.setAttribute('font-size',o.size*o.max/w)});
+ const w=lb.getComputedTextLength()+40;lg.insertBefore(E('rect',{x:1066-w,y:14,width:w,height:60,rx:12,fill:'#161310',stroke:'#FFD34E','stroke-width':3},lg),lb);paths.forEach(p=>lens.set(p.e,p.e.getTotalLength()));fitted=true}
+window.ready=Promise.resolve(window.PHOTO?(()=>{const i=new Image();i.src=window.PHOTO;return i.decode().catch(()=>{})})():0);
+window.seek=t=>{
+ if(!fitted)init();
+ if(card){const k=.6+.4*back((t-7.65)/.35);card.style.opacity=cl((t-7.65)/.12);card.setAttribute('transform',`translate(540 890) rotate(-1.5) scale(${k}) translate(-540 -890)`)}
+ document.getElementById('tb').setAttribute('seed',1+Math.floor(t*7)%3);
+ scenes.forEach(s=>{const on=t>=s.a-.0&&t<s.b+.18;s.g.style.display=on?'':'none';const inn=s.a?1-out((t-s.a)/.18):0,away=cl((t-s.b)/.18);s.g.setAttribute('transform',`translate(${inn*60-away*1080} 0)`);s.g.style.opacity=t<s.b?1-inn*.6:1-away});
+ paths.forEach(({e,s,dur})=>{const L=lens.get(e),u=cl((t-s)/dur);e.style.visibility=u>0?'visible':'hidden';e.style.strokeDasharray=u<1?L:'none';e.style.strokeDashoffset=u<1?L*(1-u):0;if(e.style.fill)e.style.fillOpacity=cl((t-s-dur*.6)/.2)});
+ texts.forEach(({e,x,y,s})=>{const k=s===0?1:back((t-s)/.3);e.style.opacity=s===0?1:cl((t-s)/.1);e.setAttribute('transform',`translate(${x} ${y}) scale(${.6+.4*k}) translate(${-x} ${-y})`)});
+ swirl.style.display=t>3.55&&t<5.4?'':'none';swirl.setAttribute('transform',`rotate(${Math.sin(t*22)*4} 500 1090) translate(${Math.sin(t*31)*9} 0)`);
+ bubbles.forEach(b=>{const k=back((t-b.s)/.25);b.e.style.display=t>b.s?'':'none';b.e.setAttribute('r',Math.max(0,b.r*k));b.e.setAttribute('cy',b.y-Math.max(0,t-b.s)*16+Math.sin(t*9+b.x)*4)});
+ steam.setAttribute('transform',`translate(${Math.sin(t*5)*8} ${-(t%1)*14})`);
+};
+</script></body></html>
