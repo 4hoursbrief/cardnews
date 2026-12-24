@@ -4,7 +4,9 @@ on:
   schedule:
     # 하루 3번: 한국시간 8:07, 12:07, 19:07 (UTC 23:07, 3:07, 10:07)
     # GitHub 사정에 따라 몇 분~수십 분 늦게 실행될 수 있음
-    - cron: "7 23,3,10 * * *"
+    # 낮 12:07은 따로 적음: knowledge/schedule.json 에 있는 날은 카드뉴스 대신 지식 쇼츠를 올림
+    - cron: "7 3 * * *"
+    - cron: "7 23,10 * * *"
   workflow_dispatch:
     inputs:
       dry_run:
@@ -12,6 +14,10 @@ on:
         default: "true"
         type: choice
         options: ["true", "false"]
+      knowledge_date:
+        description: "지식 쇼츠 시험용 날짜(예: 2026-12-25). 비우면 평소대로 카드뉴스"
+        default: ""
+        type: string
 
 permissions:
   contents: write
@@ -34,6 +40,9 @@ jobs:
       REELS: ${{ vars.REELS || 'true' }}
       REELS_TO_FEED: ${{ vars.REELS_TO_FEED || 'false' }}
       REEL_HANDLE: ${{ vars.REEL_HANDLE || '@4hours.brief' }}
+      # 지식 쇼츠: 낮 예약 실행이면 오늘 날짜로, 직접 실행은 날짜를 넣었을 때만
+      NOON: ${{ github.event.schedule == '7 3 * * *' }}
+      KNOWLEDGE_DATE: ${{ inputs.knowledge_date }}
     steps:
       - uses: actions/checkout@v4
 
@@ -41,6 +50,10 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
+
+      - name: 지식 쇼츠 차례인지 확인
+        id: knowledge
+        run: python knowledge.py check
 
       - name: 설치 (라이브러리, 브라우저, 한글 폰트)
         run: |
@@ -50,6 +63,7 @@ jobs:
           npm install -g @anthropic-ai/claude-code
 
       - name: 카드 만들기
+        if: steps.knowledge.outputs.today != 'true'
         env:
           # 둘 중 하나만 등록하면 됨. Pro 구독이면 CLAUDE_CODE_OAUTH_TOKEN
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
@@ -60,6 +74,7 @@ jobs:
         run: python main.py generate
 
       - name: 이미지 올리기 (인스타가 가져갈 공개 주소 만들기)
+        if: steps.knowledge.outputs.today != 'true'
         run: |
           git config user.name "cardnews-bot"
           git config user.email "cardnews-bot@users.noreply.github.com"
@@ -77,7 +92,15 @@ jobs:
             sleep 20
           fi
 
+      - name: 지식 쇼츠 게시
+        if: steps.knowledge.outputs.today == 'true'
+        env:
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+        run: python knowledge.py publish
+
       - name: 인스타그램 게시
+        if: steps.knowledge.outputs.today != 'true'
         env:
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
@@ -86,6 +109,8 @@ jobs:
       - name: 게시 기록 저장
         if: always()
         run: |
+          git config user.name "cardnews-bot"
+          git config user.email "cardnews-bot@users.noreply.github.com"
           git add state || true
           if ! git diff --cached --quiet; then
             git commit -m "게시 기록 $(date +'%Y-%m-%d %H:%M')"
