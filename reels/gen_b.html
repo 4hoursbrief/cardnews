@@ -1,17 +1,18 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><style>body{margin:0;width:1080px;height:1920px;overflow:hidden}canvas{display:block}</style></head><body><canvas id="c" width="1080" height="1920"></canvas><script src="props.js"></script><script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><style>body{margin:0;width:1080px;height:1920px;overflow:hidden}canvas{display:block}</style></head><body><canvas id="c" width="1080" height="1920"></canvas><script src="photo.js"></script><script>
 // 3D 방식: 조명 받는 입체 상품. window.THEME={key,cuts}, window.NAME, window.PHOTO
 const cv=document.getElementById('c'),g=cv.getContext('2d'),W=1080,H=1920,F='"Noto Sans CJK KR",sans-serif',TAU=6.283185;
-const TH=window.THEME,C=TH.cuts,PARTS=PROPS[TH.key];
+const TH=window.THEME,C=TH.cuts;
 const cl=x=>Math.min(1,Math.max(0,x)),lerp=(a,b,u)=>a+(b-a)*u,out=x=>1-Math.pow(1-cl(x),3),io=x=>{x=cl(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2},back=x=>{x=cl(x);return 1+2.7*Math.pow(x-1,3)+1.7*Math.pow(x-1,2)};
 const key=(t,k)=>{if(t<=k[0][0])return k[0][1];for(let i=0;i<k.length-1;i++)if(t<k[i+1][0])return lerp(k[i][1],k[i+1][1],io((t-k[i][0])/(k[i+1][0]-k[i][0])));return k[k.length-1][1]};
 const BG={'자취':['#3f5b74','#1d2b3a','#0b1119'],'주방':['#6b4c37','#2d1f16','#0e0a07'],'데스크':['#4a4670','#232040','#0d0b18'],'육아':['#35665c','#18322d','#081210']};
 const GROUP={slimcart:'자취',lint:'자취',sensorlight:'데스크',airfryer:'주방',frother:'주방',mealprep:'주방',monitor:'데스크',yogamat:'데스크',cable:'자취',babyfood:'육아',petfountain:'육아',pawcup:'육아'}[TH.key]||'주방';
 const dk=(c,k)=>{const n=parseInt(c.slice(1,7),16);return `rgb(${((n>>16)&255)*k|0},${((n>>8)&255)*k|0},${(n&255)*k|0})`};
-// 입체 조각: 옆면(두께)을 쌓고 앞면에 빛
-function solid(dx,dy,sil){for(const p of PARTS){const q=new Path2D(p.d);g.lineJoin=g.lineCap='round';const depth=p.s?30:0;
-  for(let i=depth;i>0;i-=3){g.save();g.translate(dx*i/30,dy*i/30);if(p.f){g.fillStyle=sil||dk(p.f,.52+.2*(1-i/30));g.fill(q)}if(p.s){g.lineWidth=p.s;g.strokeStyle=sil||(p.f?dk(p.f,.5):dk(p.c.length>6?p.c:'#888888',.55));g.stroke(q)}g.restore()}
-  if(p.f){g.fillStyle=sil||p.f;g.fill(q);if(!sil&&p.s){g.save();g.clip(q);const gr=g.createLinearGradient(-200,-200,200,200);gr.addColorStop(0,'rgba(255,255,255,.38)');gr.addColorStop(.45,'rgba(255,255,255,0)');gr.addColorStop(1,'rgba(20,0,0,.22)');g.fillStyle=gr;g.fillRect(-260,-260,520,520);g.restore()}}
-  if(p.s){g.lineWidth=p.f?p.s*.5:p.s;g.strokeStyle=sil||(p.f?dk(p.f,.62):p.c);g.stroke(q)}}}
+// 실제 상품(사진에서 오려 냄)을 받침대에 세움
+let PR=null,DARK=null,GOLD=null,EDGE=null,SHINE=null,PW=0,PHH=0;
+function setup(p){PR=p.c;[PW,PHH]=fitBox(PR,660,660);PR=resized(p.c,1100,1100);DARK=tint(PR,'#0d0a08');GOLD=tint(PR,'#ffd98a');EDGE=tint(PR,'#3a2c1e');SHINE=document.createElement('canvas');SHINE.width=PR.width;SHINE.height=PR.height}
+function shine(t){const q=SHINE.getContext('2d'),w=SHINE.width,h=SHINE.height;q.globalCompositeOperation='source-over';q.clearRect(0,0,w,h);q.drawImage(PR,0,0);
+ const x=-w+((t*.55)%1.6)*w*2,gr=q.createLinearGradient(x,0,x+w*.45,h*.3);gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(.5,'rgba(255,255,255,.34)');gr.addColorStop(1,'rgba(255,255,255,0)');
+ q.globalCompositeOperation='source-atop';q.fillStyle=gr;q.fillRect(0,0,w,h);return SHINE}
 let rs=11;const rnd=()=>(rs=(rs*16807)%2147483647)/2147483647;
 const DUST=Array.from({length:46},()=>({x:rnd()*W,y:rnd()*H,r:1.5+rnd()*4,v:14+rnd()*40,p:rnd()*TAU}));
 function scene(t){
@@ -22,21 +23,23 @@ function scene(t){
  g.fillStyle='#b9a58a';g.beginPath();g.ellipse(540,py+46,350,82,0,0,TAU);g.fill();g.fillRect(190,py,700,46);
  const tg=g.createRadialGradient(540,py,30,540,py,360);tg.addColorStop(0,'#fff4dc');tg.addColorStop(1,'#d8c6a8');g.fillStyle=tg;g.beginPath();g.ellipse(540,py,350,82,0,0,TAU);g.fill();
  // 상품
- const yaw=key(t,[[0,.55],[2.2,.55],[2.8,1.25],[3.7,-.35],[4.6,.25],[5.6,-.3],[6.7,.3],[7.7,0]]),
-  zoom=key(t,[[0,1.35],[2.2,1.4],[3.2,1.6],[5.6,1.65],[6.6,1.9],[7.7,1.6]]),
-  drop=t<2.2?0:-520*(1-back((t-2.2)/.7))*(t<2.9?1:0),bob=Math.sin(t*2.6)*9;
- g.save();g.translate(540,1110+drop+bob);g.scale(zoom,zoom);
- g.save();g.globalAlpha=.3;g.fillStyle='#000';g.beginPath();g.ellipse(0,(1400-1110-drop-bob)/zoom,170*(1-Math.min(.4,-drop/1200)),34,0,0,TAU);g.fill();g.restore();
- g.transform(Math.cos(yaw*.75),Math.sin(yaw)*.07,0,1,0,0);
- const sil=t<2.2?'#14100d':null;solid(-Math.sin(yaw)*44,18,sil);g.restore();
- if(t<2.2){const k=back((t-.3)/.4);g.save();g.translate(540,1110+bob);g.scale(k,k);g.font=`900 300px ${F}`;g.textAlign='center';g.textBaseline='middle';g.fillStyle='#FFD34E';g.shadowColor='#000a';g.shadowBlur=30;g.fillText('?',0,0);g.restore()}
+ const zoom=key(t,[[0,1],[2.2,1],[2.9,1.12],[5.6,1.06],[6.6,1.17],[7.7,1.08]]),drop=t<2.2?0:-520*(1-back((t-2.2)/.7))*(t<2.9?1:0),
+  lift=t<2.2?0:18+Math.sin(t*2.6)*12,rot=Math.sin(t*1.7)*.022,sx=1-.05*(.5-.5*Math.cos(t*2.3)),w=PW*zoom,h=PHH*zoom,base=1428;
+ g.save();g.globalAlpha=.34;g.fillStyle='#000';g.beginPath();g.ellipse(540,base,Math.min(360,w*.55)*(1-Math.min(.4,-drop/1200)),34,0,0,TAU);g.fill();g.restore();
+ if(t>=2.9){g.save();g.beginPath();g.ellipse(540,1420,350,82,0,0,TAU);g.clip();g.globalAlpha=.16;g.translate(540,base+lift);g.scale(sx,-.45);g.drawImage(PR,-w/2,0,w,h);g.restore()}
+ g.save();g.translate(540,base-lift+drop);g.rotate(rot);g.scale(sx,1);
+ if(t<2.2)g.drawImage(DARK,-w/2,-h,w,h);
+ else{g.save();g.shadowColor='rgba(255,214,130,.75)';g.shadowBlur=70;g.drawImage(GOLD,-w/2,-h,w,h);g.restore();g.drawImage(EDGE,-w/2+10,-h+6,w,h);g.drawImage(shine(t),-w/2,-h,w,h)}
+ g.restore();
+ if(t>=2.2&&t<2.55){const fl=g.createRadialGradient(540,base-h/2,20,540,base-h/2,700);fl.addColorStop(0,`rgba(255,244,214,${.75*(1-(t-2.2)/.35)})`);fl.addColorStop(1,'rgba(255,244,214,0)');g.fillStyle=fl;g.fillRect(0,0,W,H)}
+ if(t<2.2){const k=back((t-.3)/.4);g.save();g.translate(540,base-h/2);g.scale(k,k);g.font=`900 300px ${F}`;g.textAlign='center';g.textBaseline='middle';g.fillStyle='#FFD34E';g.shadowColor='#000a';g.shadowBlur=30;g.fillText('?',0,0);g.restore()}
  if(t>2.75&&t<7.7){for(const [x,y,at,r] of [[190,850,2.8,44],[890,820,3.1,34],[900,1230,3.4,26],[170,1180,5.7,38],[860,960,6.0,48]]){const k=back((t-at)/.3)*(1+.15*Math.sin(t*7+x));if(t<at)continue;g.save();g.translate(x,y);g.scale(k,k);g.fillStyle='#ffe9a8';g.beginPath();for(let i=0;i<8;i++){const a=i*TAU/8,q=i%2?r*.28:r;g[i?'lineTo':'moveTo'](Math.cos(a)*q,Math.sin(a)*q)}g.fill();g.restore()}}
  DUST.forEach(d=>{const y=((d.y-t*d.v)%H+H)%H;g.globalAlpha=.18+.14*Math.sin(t*2+d.p);g.fillStyle='#ffe2ac';g.beginPath();g.arc(d.x+Math.sin(t+d.p)*16,y,d.r,0,TAU);g.fill()});g.globalAlpha=1;
 }
 function text(s,x,y,size,col,max=980,w=900){g.font=`${w} ${size}px ${F}`;let m=g.measureText(s).width;if(m>max){size*=max/m;g.font=`${w} ${size}px ${F}`;m=max}g.fillStyle=col;g.textAlign='center';g.textBaseline='middle';g.fillText(s,x,y);return m}
 const rr=(x,y,w,h,r,fill,stroke,lw)=>{g.beginPath();g.roundRect(x,y,w,h,r);if(fill){g.fillStyle=fill;g.fill()}if(stroke){g.strokeStyle=stroke;g.lineWidth=lw;g.stroke()}};
 const CAPS=[[0,2.2,C[0]],[2.2,5.6,C[3]],[5.6,7.7,C[4]],[7.7,11,C[5]]];
-const PH=window.PHOTO?new Image():null;if(PH)PH.src=window.PHOTO;window.ready=PH?PH.decode().catch(()=>{}):Promise.resolve();
+const PH=window.PHOTO?new Image():null;if(PH)PH.src=window.PHOTO;window.ready=Promise.all([PH.decode(),loadProduct(window.PHOTO).then(setup)]);
 function hud(t){
  if(PH&&t>7.7){g.globalAlpha=.93*cl((t-7.7)/.3);g.fillStyle='#120c08';g.fillRect(0,0,W,H);g.globalAlpha=1}
  for(const [a,b,[s1,s2]] of CAPS){if(t<a||t>=b)continue;const l=t-a,fade=1-cl((t-(b-.18))/.18);g.save();g.globalAlpha=(a?out(l/.2):1)*fade;

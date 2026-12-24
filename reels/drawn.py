@@ -1,7 +1,7 @@
 """코드로 그린 릴스 (B 3D, C 손그림, E 8비트, P 콜라주). 마지막 장면에 상품 대표사진 1장.
 
 상품을 올릴 때마다 B -> C -> E -> 콜라주 순서로 번갈아 씁니다 (상품이 바뀌어도 순서는 이어짐).
-화면: <테마>_<방식>.html 이 있으면 그것(거품기 B·C·E), 없으면 gen_<방식>.html + props.js 의 상품 그림.
+화면: gen_<방식>.html. 상품 모양은 지어 그리지 않고 실제 상품 대표사진에서 만듭니다 (photo.js).
 여기서 못 만드는 테마나 실패한 경우는 기존 방식(6컷 그림) 그대로 만듭니다.
 """
 from __future__ import annotations
@@ -18,7 +18,7 @@ import requests
 HERE = Path(__file__).parent
 ORDER = ["b", "c", "e", "p"]  # 상품 릴스를 올릴 때마다 이 순서
 THEMES_DRAWN = {"slimcart", "lint", "sensorlight", "airfryer", "frother", "mealprep", "monitor",
-                "yogamat", "cable", "babyfood", "petfountain", "pawcup"}  # props.js 에 그림이 있는 테마
+                "yogamat", "cable", "babyfood", "petfountain", "pawcup"}  # 이야기 자막이 있는 테마
 PHOTO_ON = True  # False 로 바꾸면 사진 없이 만듭니다
 R, TOTAL = 44100, 10.0
 N = int(R * TOTAL)
@@ -226,9 +226,7 @@ def open_page(browser, key: str, style: str, name: str, photo: str | None):
     data = {"key": key, "name": theme["name"], "cuts": theme["cuts"]}
     pg.add_init_script(f"window.NAME={json.dumps(name, ensure_ascii=False)};window.PHOTO={json.dumps(photo)};"
                        f"window.THEME={json.dumps(data, ensure_ascii=False)}")
-    page = HERE / f"{key}_{style}.html"
-    if not page.exists():
-        page = HERE / f"gen_{style}.html"
+    page = HERE / f"gen_{style}.html"
     pg.goto(page.as_uri())
     pg.evaluate("document.fonts.ready")
     pg.evaluate("window.ready")
@@ -271,7 +269,10 @@ def render(key: str, style: str, name: str, photo: str | None, path: Path) -> No
     try:
         with sync_playwright() as p:
             b = p.chromium.launch()
-            _, shot = open_page(b, key, style, name, usable(b, photo))
+            pic = usable(b, photo)
+            if not pic:  # 상품을 지어 그리지 않으려고, 사진이 없으면 새 방식은 쓰지 않음
+                raise RuntimeError("상품 대표사진이 없습니다")
+            _, shot = open_page(b, key, style, name, pic)
             for f in range(int(TOTAL * 30)):
                 ff.stdin.write(shot(f / 30))
             b.close()
