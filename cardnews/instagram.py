@@ -81,11 +81,13 @@ def publish_carousel(image_urls: list[str], caption: str) -> str:
     return res["id"]
 
 
-def publish_reel(video_path, caption: str, share_to_feed: bool = False) -> str:
+def publish_reel(video_path, caption: str, share_to_feed: bool = False, thumb_ms: int | None = None) -> str:
     """릴스 게시: 영상 파일을 인스타 서버로 직접 올림(공개 주소 필요 없음)."""
     user = os.environ["IG_USER_ID"]
     params = {"media_type": "REELS", "upload_type": "resumable", "caption": caption,
               "share_to_feed": "true" if share_to_feed else "false"}
+    if thumb_ms:  # 대표사진으로 쓸 장면 위치
+        params["thumb_offset"] = str(thumb_ms)
     if os.environ.get("IG_AI_LABEL", "true").lower() == "true":
         try:
             c = _post(f"{user}/media", {**params, "is_ai_generated": "true"})
