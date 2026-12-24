@@ -1,0 +1,52 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><style>body{margin:0;width:1080px;height:1920px;overflow:hidden}canvas{display:block}</style></head><body><canvas id="c" width="1080" height="1920"></canvas>
+<script>
+// 지식 쇼츠 공통 틀 (1080x1920). 그림 영역: x 90~990, y 660~1460 (중심 CX,CY)
+const cv=document.getElementById('c'),g=cv.getContext('2d'),W=1080,H=1920,F='"Noto Sans CJK KR",sans-serif';
+const CX=540,CY=1090,RAD=430,TAU=Math.PI*2;
+const cl=x=>Math.min(1,Math.max(0,x)),lerp=(a,b,u)=>a+(b-a)*u,ramp=(t,a,b)=>cl((t-a)/(b-a));
+const io=x=>{x=cl(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2},out=x=>1-Math.pow(1-cl(x),3),back=x=>{x=cl(x);return 1+2.7*Math.pow(x-1,3)+1.7*Math.pow(x-1,2)};
+const span=(t,a,b,d=.3)=>ramp(t,a,a+d)*(1-ramp(t,b-d,b));
+let sd=1234;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
+const rgb=(c,a=1)=>`rgba(${c[0]|0},${c[1]|0},${c[2]|0},${a})`;
+const canvas=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return [c,c.getContext('2d')]};
+function sphere(r,light,dark){const [c,q]=canvas(r*2+2,r*2+2);const gr=q.createRadialGradient(r*.65,r*.6,r*.1,r+1,r+1,r);gr.addColorStop(0,light);gr.addColorStop(1,dark);q.fillStyle=gr;q.beginPath();q.arc(r+1,r+1,r,0,TAU);q.fill();return c}
+function glow(c3,r=128){const [c,q]=canvas(r*2,r*2);const gr=q.createRadialGradient(r,r,0,r,r,r);gr.addColorStop(0,rgb(c3,1));gr.addColorStop(.45,rgb(c3,.35));gr.addColorStop(1,rgb(c3,0));q.fillStyle=gr;q.fillRect(0,0,r*2,r*2);return c}
+const SOFT=glow([255,255,255]),WARM=glow([255,196,90]);
+const FLAKE=(()=>{const [c,q]=canvas(64,64);q.translate(32,32);q.strokeStyle='#fff';q.lineCap='round';q.lineWidth=4;for(let i=0;i<6;i++){q.rotate(TAU/6);q.beginPath();q.moveTo(0,0);q.lineTo(0,-26);q.moveTo(0,-15);q.lineTo(-7,-22);q.moveTo(0,-15);q.lineTo(7,-22);q.stroke()}return c})();
+function dot(c,x,y,r,a=1){if(a<=0||r<=0)return;const p=g.globalAlpha;g.globalAlpha=p*cl(a);g.drawImage(c,x-r,y-r,r*2,r*2);g.globalAlpha=p}
+function circle(x,y,r,fill,a=1){if(a<=0||r<=0)return;const p=g.globalAlpha;g.globalAlpha=p*cl(a);g.beginPath();g.arc(x,y,r,0,TAU);g.fillStyle=fill;g.fill();g.globalAlpha=p}
+function ring(x,y,r,col,lw,a=1){if(a<=0||r<=0)return;const p=g.globalAlpha;g.globalAlpha=p*cl(a);g.beginPath();g.arc(x,y,r,0,TAU);g.strokeStyle=col;g.lineWidth=lw;g.stroke();g.globalAlpha=p}
+const rr=(x,y,w,h,r,fill,stroke,lw)=>{g.beginPath();g.roundRect(x,y,w,h,r);if(fill){g.fillStyle=fill;g.fill()}if(stroke){g.strokeStyle=stroke;g.lineWidth=lw;g.stroke()}};
+function path(d,fill,stroke,lw){const p=new Path2D(d);if(fill){g.fillStyle=fill;g.fill(p)}if(stroke){g.strokeStyle=stroke;g.lineWidth=lw;g.lineCap='round';g.lineJoin='round';g.stroke(p)}}
+function label(s,x,y,size,col,w=800){g.font=`${w} ${size}px ${F}`;g.textAlign='center';g.textBaseline='middle';g.fillStyle=col;g.fillText(s,x,y)}
+// 확대 렌즈: 원 안에 fn 을 그림 (원점은 렌즈 중심)
+function lens(sc,a,fn,fill='rgba(36,28,86,.34)',y=CY){if(a<=0||sc<=0)return;g.save();g.globalAlpha*=cl(a);g.translate(CX,y);g.scale(sc,sc);
+ g.beginPath();g.arc(0,0,RAD,0,TAU);g.fillStyle=fill;g.fill();g.save();g.beginPath();g.arc(0,0,RAD,0,TAU);g.clip();fn();g.restore();
+ g.beginPath();g.arc(0,0,RAD,0,TAU);g.lineWidth=9;g.strokeStyle='rgba(255,255,255,.85)';g.stroke();g.restore()}
+const FLAKES=Array.from({length:60},()=>({x:rnd()*W,y:rnd()*H,s:14+rnd()*44,v:40+rnd()*90,a:.25+rnd()*.55,p:rnd()*7,sp:(rnd()-.5)*1.4}));
+const STARS=Array.from({length:110},()=>({x:rnd()*W,y:rnd()*H,r:1+rnd()*3,p:rnd()*7}));
+function background(c,fx,m){const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,rgb(c[0]));gr.addColorStop(.55,rgb(c[1]));gr.addColorStop(1,rgb(c[2]));g.fillStyle=gr;g.fillRect(0,0,W,H);
+ if(fx==='snow')FLAKES.forEach(f=>{const y=(f.y+m*f.v)%(H+80)-40,x=f.x+Math.sin(m*.9+f.p)*26;g.save();g.globalAlpha=f.a;g.translate(x,y);g.rotate(m*f.sp+f.p);g.drawImage(FLAKE,-f.s/2,-f.s/2,f.s,f.s);g.restore()});
+ else STARS.forEach(s=>circle(s.x,(s.y-m*(fx==='dust'?18:0)+H)%H,s.r,'#fff',.25+.2*Math.sin(m*3+s.p)))}
+function captions(pair,u,left,first){const f=first?1:1-ramp(left,.2,0);
+ [[pair[0],400,82,'#ffffff',0],[pair[1],530,108,'#1d1650',.16]].forEach(([s,y,size,col,d])=>{const k=first?1:out((u-d)/.35);g.save();g.globalAlpha=(first?1:cl((u-d)/.2))*(left<.2&&!first?ramp(left,0,.2):1);g.textAlign='center';g.textBaseline='middle';g.font=`900 ${size}px ${F}`;g.letterSpacing='-2px';
+  const w=g.measureText(s).width;if(w>960){size*=960/w;g.font=`900 ${size}px ${F}`}
+  if(col!=='#ffffff'){g.lineJoin='round';g.strokeStyle='rgba(255,255,255,.93)';g.lineWidth=18;g.strokeText(s,540,y+(1-k)*34)}else{g.shadowColor='rgba(20,10,60,.55)';g.shadowBlur=18}
+  g.fillStyle=col;g.fillText(s,540,y+(1-k)*34);g.restore()})}
+function tag(txt,a,x=540,y=1545,size=44){if(a<=0||!txt)return;g.save();g.globalAlpha=a;g.font=`800 ${size}px ${F}`;let w=g.measureText(txt).width+56;if(w>980){size*=980/w;g.font=`800 ${size}px ${F}`;w=980}const h=size+34;
+ rr(x-w/2,y-h/2,w,h,h/2,'#fff');label(txt,x,y+2,size,'#241c56');g.restore()}
+</script>
+<script>/*SCENE_CODE*/</script>
+<script>
+window.boot=D=>{window.D=D};
+function drawScene(i,u,len,t,a){g.save();g.globalAlpha=a;try{SCENES[i](u,cl(u/len),t)}finally{g.restore()}}
+window.draw=T=>{const D=window.D,S=D.starts;let i=0;while(i<S.length-1&&T>=S[i+1])i++;
+ const end=i<S.length-1?S[i+1]:D.total,len=end-S[i],u=T-S[i];
+ g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;
+ background(typeof BG!=='undefined'?BG:[[52,34,84],[110,70,130],[226,168,160]],typeof FX!=='undefined'?FX:'dust',T);
+ if(i>0&&u<.3)drawScene(i-1,S[i]-S[i-1]+u,S[i]-S[i-1],T,1-ramp(u,0,.3));
+ drawScene(i,u,len,T,i===0?1:ramp(u,0,.3));
+ captions(D.captions[i],u,i<S.length-1?end-T:9,i===0);
+ tag(D.tags[i],ramp(u,.5,.8)*(i<S.length-1?ramp(end-T,0,.2):1));
+ return cv.toDataURL('image/jpeg',.93)};
+</script></body></html>
