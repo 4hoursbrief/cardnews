@@ -1,0 +1,63 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><style>body{margin:0;width:1080px;height:1920px;overflow:hidden}canvas{display:block}</style></head><body><canvas id="c" width="1080" height="1920"></canvas><script src="props.js"></script><script src="person.js"></script><script>
+// 8비트 방식. window.THEME={key,cuts}, window.NAME, window.PHOTO
+const cv=document.getElementById('c'),G=cv.getContext('2d'),low=document.createElement('canvas');low.width=270;low.height=480;const g=low.getContext('2d'),F='"Noto Sans CJK KR",sans-serif';
+const cl=x=>Math.min(1,Math.max(0,x)),out=x=>1-Math.pow(1-cl(x),3);
+const R=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))};
+const cache={},tx=document.createElement('canvas');tx.width=540;tx.height=960;const q2=tx.getContext('2d');
+function glyph(s,size,col,max){const k=s+'|'+size+col+max;let c=cache[k];if(c)return c;c=document.createElement('canvas');let q=c.getContext('2d',{willReadFrequently:true}),sz=size*2;q.font=`900 ${sz}px ${F}`;let w=q.measureText(s).width;if(w>max*2){sz=sz*max*2/w;w=max*2}c.width=Math.ceil(w)+6;c.height=Math.ceil(sz*1.4);q=c.getContext('2d');q.font=`900 ${sz}px ${F}`;q.textBaseline='middle';q.fillStyle=col;q.fillText(s,3,c.height/2);const d=q.getImageData(0,0,c.width,c.height),a=d.data;for(let i=3;i<a.length;i+=4)a[i]=a[i]>105?255:0;q.putImageData(d,0,0);return cache[k]=c}
+function T(s,x,y,size,col,max=250,shadow){const c=glyph(s,size,col,max),px=Math.round(x*2-c.width/2),py=Math.round(y*2-c.height/2);if(shadow)q2.drawImage(glyph(s,size,shadow,max),px+4,py+4);q2.drawImage(c,px,py)}
+function box(x,y,w,h,fill='#1b1430'){R(x+2,y,w-4,h,'#fff');R(x,y+2,w,h-4,'#fff');R(x+3,y+3,w-6,h-6,fill);R(x+5,y+5,w-10,1,'#8f86c9')}
+const pdot=(x,y,r,c)=>{for(let j=-r;j<=r;j++){const w=Math.round(Math.sqrt(r*r-j*j));R(x-w,y+j,2*w+1,1,c)}};
+
+const TH=window.THEME,C=TH.cuts,PARTS=PROPS[TH.key],INKE='#1b1430';
+const star=(x,y,r,c='#fff')=>{R(x-r,y,2*r+1,1,c);R(x,y-r,1,2*r+1,c);R(x-1,y-1,3,3,c)};
+// 그림을 작게 그려 도트로 만듦 (반투명 가장자리를 없앰)
+function pixel(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;const q=c.getContext('2d',{willReadFrequently:true});draw(q);const d=q.getImageData(0,0,w,h),a=d.data;for(let i=3;i<a.length;i+=4)a[i]=a[i]>110?255:0;q.putImageData(d,0,0);return c}
+const outline=(src)=>{const c=document.createElement('canvas');c.width=src.width;c.height=src.height;const q=c.getContext('2d');for(const [x,y] of [[1,0],[-1,0],[0,1],[0,-1]])q.drawImage(src,x,y);q.globalCompositeOperation='source-in';q.fillStyle=INKE;q.fillRect(0,0,c.width,c.height);q.globalCompositeOperation='source-over';q.drawImage(src,0,0);return c};
+const K=.34,SP=outline(pixel(190,190,q=>{q.translate(95,95);q.scale(K,K);flat(q,PARTS)}));
+const BIG=k=>(x,y)=>g.drawImage(SP,Math.round(x-95*k),Math.round(y-95*k),Math.round(190*k),Math.round(190*k));
+const GIRL={};const girl=(cx,cy,mood,k=1)=>{const c=GIRL[mood]||(GIRL[mood]=outline(pixel(90,124,q=>popo(q,45,62,.36,{mood,t:.5}))));g.drawImage(c,Math.round(cx-45*k),Math.round(cy-62*k),Math.round(90*k),Math.round(124*k))};
+let sd=9;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
+const room=(wall,stripe,floor,line)=>{R(0,0,270,480,wall);for(let i=0;i<9;i++)R(i*32,0,1,350,stripe);R(0,350,270,130,floor);for(let i=0;i<6;i++)R(0,350+i*26,270,2,line)};
+const last=C[3][1].charCodeAt(C[3][1].length-1),JOSA=last>=0xAC00&&last<=0xD7A3&&(last-0xAC00)%28?'을':'를';
+function s1(t){room('#8fb8d8','#84adce','#c9a06a','#b58a55');
+ R(182,170,62,70,'#2a1b16');R(185,173,56,64,'#cfeaff');R(212,173,2,64,'#2a1b16');R(185,204,56,2,'#2a1b16');R(20,300,50,50,'#a8642f');R(24,292,42,8,'#c98044');pdot(45,280,14,'#5b9b5a');
+ const x=-40+out(t/1.2)*130,bob=t<1.2?Math.floor(t*8)%2*3:0;girl(x,312-bob,t<1.3?'smile':'think');
+ if(t>1.3){const u=out((t-1.3)/.3);box(150,210+20*(1-u),62,54,'#fff');T('?',181,237+20*(1-u),34,'#d9503f',40);BIG(.5)(196,322)}
+ box(14,30,242,100);T(C[0][0],135,58,20,'#ffd34e',226);T(C[0][1],135,98,28,'#fff',226);
+ if(t>1.6){T('고민 게이지',62,148,13,'#1b1430',80);box(108,141,120,15,'#1b1430');R(111,144,114*out((t-1.6)/.8),9,'#e4503a')}}
+function s2(t){const l=t-2.5;room('#5b4a7a','#6a588c','#8a5a3a','#754a2e');
+ const open=l>.4;if(open){g.save();g.translate(135,230);for(let i=0;i<12;i++){g.rotate(Math.PI/6);R(30,-3,80+20*Math.sin(t*8+i),6,'#ffe98a66')}g.restore()}
+ R(95,330,80,46,'#2a1b16');R(98,333,74,40,'#a8642f');R(98,333,74,7,'#c98044');R(129,340,12,14,'#ffd34e');if(!open){R(95,312,80,22,'#2a1b16');R(98,315,74,17,'#c98044')}else{R(95,318,80,13,'#2a1b16');R(98,321,74,8,'#c98044')}
+ if(open){const u=out((l-.4)/.6);BIG(.35+.65*u)(135,322-u*92);for(let i=0;i<6;i++)if((Math.floor(t*10)+i)%3)star(135+Math.round(Math.cos(i*1.05)*86),230+Math.round(Math.sin(i*1.05)*74),3)}
+ box(20,34,230,58);T(C[3][0],135,63,23,'#ffd34e',214);
+ box(10,388,250,76);const a=C[3][1]+JOSA,b='손에 넣었다!',n=Math.floor(Math.max(0,l-.75)*22);if(n>0)T(a.slice(0,n),135,411,20,'#fff',232);if(n>a.length)T(b.slice(0,n-a.length),135,441,20,'#fff',232)}
+function s3(t){const l=t-4.5;R(0,0,270,480,'#2d2350');for(let y=0;y<480;y+=20)for(let x=(y/20%2)*10;x<270;x+=20)R(x,y,10,10,'#31275a');
+ R(0,372,270,108,'#8a5a3a');R(0,372,270,4,'#b98055');
+ BIG(1.15)(150+(Math.floor(t*10)%2)*3-1,232+Math.round(Math.sin(t*6)*4));girl(46,332-(Math.floor(t*5)%2)*3,'happy',.85);
+ for(let i=0;i<7;i++){const u=(t*.9+i*.29)%1;if(u<.75)star(30+(i*59)%220,330-Math.round(u*180),2+i%3,i%2?'#ffd34e':'#fff')}
+ box(14,30,242,96);T(C[4][0],135,58,21,'#ffd34e',226);T(C[4][1],135,95,26,'#fff',226);
+ const lv=out(l/2.1);T('만족 게이지',60,146,13,'#ffd34e',80);box(108,139,148,18,'#1b1430');R(112,143,140*lv,10,lv>=1?'#ffd34e':'#7fe0a0');if(lv>=1&&Math.floor(t*8)%2)T('MAX!',135,414,44,'#ffd34e',200,'#2a1b16')}
+const CONF=Array.from({length:60},()=>({x:rnd()*270,y:rnd()*480,v:30+rnd()*60,c:['#ffd34e','#e4503a','#7fe0a0','#8fd0ff','#fff'][rnd()*5|0]}));
+const PH=window.PHOTO?new Image():null;if(PH)PH.src=window.PHOTO;window.ready=PH?PH.decode().catch(()=>{}):Promise.resolve();
+let photoAt=null;
+const nameBox=(y,d)=>{box(10,y+d,250,50,'#fff');R(14,y+4+d,242,42,'#fff');const w=window.NAME.split(' '),m=Math.ceil(w.length/2);T(w.slice(0,m).join(' '),135,y+15+d,15,'#1b1430',236);T(w.slice(m).join(' '),135,y+35+d,15,'#1b1430',236)};
+const cta=(y,d)=>{box(10,y+d,250,56,'#2a1b16');T("댓글에 '링크' 남기면",135,y+17+d,19,'#ffd34e',232);T('DM으로 보내드려요',135,y+40+d,19,'#fff',232)};
+const slide=(l,a)=>Math.round(40*(1-out((l-a)/.3)));
+function s4(t){const l=t-7.2;R(0,0,270,480,'#1b1430');CONF.forEach(c=>R(c.x+Math.sin(t*3+c.y)*4,(c.y+t*c.v)%480,3,5,c.c));
+ if(l<.7||Math.floor(t*4)%2)T('LEVEL UP!',135,PH?42:48,30,'#7fe0a0',240,'#000');T(C[5][1],135,PH?84:96,36,'#ffd34e',250,'#7a2d20');
+ if(PH){
+  if(l>.3){const d=Math.round(30*(1-out((l-.3)/.3)));box(60,108+d,150,164,'#fff');R(63,111+d,144,158,'#fff');T('실제 상품 사진',135,260+d,14,'#1b1430',140);photoAt=(113+d)*4}
+  if(l>.45)nameBox(284,slide(l,.45));if(l>.75)cta(342,slide(l,.75));
+  if(l>1.2)T('그림은 연출이에요. 실제 상품은 사진과 링크에서 확인해 주세요',135,414,11,'#a8a0d0',258);
+  return}
+ girl(78,230-Math.abs(Math.sin(l*7))*8*(l<1.3?1:0),'happy',1.3);BIG(.75)(190,232);
+ if(l>.45)nameBox(326,slide(l,.45));if(l>.75)cta(388,slide(l,.75));
+ if(l>1.2)T('그림은 연출이에요. 실제 상품은 링크에서 확인해 주세요',135,462,11,'#a8a0d0',250)}
+window.draw=t=>{photoAt=null;q2.clearRect(0,0,540,960);if(t<2.5)s1(t);else if(t<4.5)s2(t);else if(t<7.2)s3(t);else s4(t);
+ for(const c of [2.5,4.5,7.2]){const d=Math.abs(t-c);if(d<.16){const n=1-d/.16;for(let y=0;y<480;y+=30)for(let x=0;x<270;x+=30){const s=Math.ceil(31*Math.min(1,n*1.3));R(x+15-s/2,y+15-s/2,s,s,'#0e0a1c');q2.clearRect((x+15-s/2)*2,(y+15-s/2)*2,s*2,s*2)}}}
+ G.imageSmoothingEnabled=false;G.drawImage(low,0,0,1080,1920);G.drawImage(tx,0,0,1080,1920);
+ if(photoAt!==null){const s=Math.min(544/PH.naturalWidth,544/PH.naturalHeight),iw=PH.naturalWidth*s,ih=PH.naturalHeight*s;G.imageSmoothingEnabled=true;G.drawImage(PH,540-iw/2,photoAt+272-ih/2,iw,ih)}
+ G.font=`800 34px ${F}`;const lb='광고 · AI로 만든 연출 그림',w=G.measureText(lb).width+40;G.fillStyle='#161310';G.strokeStyle='#FFD34E';G.lineWidth=3;G.beginPath();G.roundRect(1066-w,14,w,60,12);G.fill();G.stroke();G.fillStyle='#fff';G.textBaseline='middle';G.textAlign='center';G.fillText(lb,1066-w/2,45);
+ return cv.toDataURL('image/jpeg',.92)};
+</script></body></html>

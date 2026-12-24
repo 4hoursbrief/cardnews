@@ -1,0 +1,76 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><style>body{margin:0;width:1080px;height:1920px;overflow:hidden}svg{display:block;font-family:"Noto Sans CJK KR",sans-serif}text{font-weight:900;letter-spacing:-.03em}.ln{fill:none;stroke:#23201d;stroke-width:11;stroke-linecap:round;stroke-linejoin:round}.red{stroke:#e4503a}.hl{fill:none;stroke:#FFD34E;stroke-linecap:round;opacity:.85}</style></head><body>
+<svg id="s" width="1080" height="1920" viewBox="0 0 1080 1920"><defs><filter id="boil" filterUnits="userSpaceOnUse" x="0" y="0" width="1080" height="1920"><feTurbulence id="tb" type="fractalNoise" baseFrequency="0.018" numOctaves="2" seed="1" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="9" xChannelSelector="R" yChannelSelector="G"/></filter></defs>
+<rect width="1080" height="1920" fill="#f8f4ea"/><g id="grid" stroke="#b9cbe0" stroke-width="2" opacity=".55"></g><g id="root"></g></svg><script src="props.js"></script><script src="person.js"></script><script>
+// 손그림 방식: 공책에 선이 그려짐. window.THEME={key,cuts}, window.NAME, window.PHOTO
+const NS='http://www.w3.org/2000/svg',root=document.getElementById('root'),TH=window.THEME,C=TH.cuts,PARTS=PROPS[TH.key];
+const cl=x=>Math.min(1,Math.max(0,x)),out=x=>1-Math.pow(1-cl(x),3),back=x=>{x=cl(x);return 1+2.7*Math.pow(x-1,3)+1.7*Math.pow(x-1,2)};
+for(let y=120;y<1920;y+=74)document.getElementById('grid').innerHTML+=`<line x1="0" y1="${y}" x2="1080" y2="${y}"/>`;
+const E=(tag,at,parent)=>{const e=document.createElementNS(NS,tag);for(const k in at)e.setAttribute(k,at[k]);parent.appendChild(e);return e};
+const paths=[],texts=[],scenes=[],props=[];let cur,art;
+const scene=(a,b)=>{const g=E('g',{},root);art=E('g',{filter:'url(#boil)'},g);cur={g,art,a,b};scenes.push(cur);return g};
+const P=(d,s,dur,cls='',extra={})=>{const e=E('path',{d,class:'ln '+cls,...extra},cur.art);paths.push({e,s,dur});return e};
+const HL=(d,s,dur,w)=>{const e=E('path',{d,class:'hl','stroke-width':w},cur.art);paths.push({e,s,dur});return e};
+const T=(str,x,y,size,s,fill='#23201d',max=980)=>{const e=E('text',{x,y,'font-size':size,'text-anchor':'middle',fill},cur.g);e.textContent=str;texts.push({e,x,y,s,max,size});return e};
+// 상품을 선으로 따라 그리고 색연필로 칠함
+function doodle(x,y,k,s,dur){const g=E('g',{transform:`translate(${x} ${y}) scale(${k})`},E('g',{},cur.art)),list=[];
+ PARTS.forEach((p,i)=>{const at={d:p.d,fill:p.f||'none','fill-opacity':0,'stroke-linecap':'round','stroke-linejoin':'round',stroke:p.f?(p.s?'#23201d':'none'):p.c,'stroke-width':p.f?9/k:Math.max(p.s,9/k)};
+  const e=E('path',at,g);list.push({e,s:s+dur*.65*i/PARTS.length,dur:dur*.35,line:!!p.s,fill:!!p.f,full:p.s&&p.f?1:.9})});props.push(list);return g.parentNode}
+// 마스코트 (그림으로 넣어 같은 떨림 효과를 받음)
+function who(mood,x,y,k){const c=document.createElement('canvas');c.width=440;c.height=580;const x2=c.getContext('2d');popo(x2,220,290,1.5,{mood,t:.5});E('image',{href:c.toDataURL(),x:x-220*k,y:y-290*k,width:440*k,height:580*k},cur.art)}
+const heart=(x,y,s)=>P(`M${x} ${y+55}C${x-90} ${y} ${x-55} ${y-70} ${x} ${y-22}C${x+55} ${y-70} ${x+90} ${y} ${x} ${y+55}`,s,.35,'red');
+const star=(x,y,r,s)=>P(`M${x} ${y-r}L${x+r*.28} ${y-r*.28}L${x+r} ${y}L${x+r*.28} ${y+r*.28}L${x} ${y+r}L${x-r*.28} ${y+r*.28}L${x-r} ${y}L${x-r*.28} ${y-r*.28}Z`,s,.25,'red',{'stroke-width':8});
+// 1: 질문
+scene(0,2.5);
+T(C[0][0],540,330,88,0);HL('M150 505Q540 470 930 495',.1,.4,84);T(C[0][1],540,520,120,.12);
+doodle(640,1080,1.35,.25,1.1);who('think',235,1500,1.05);
+P('M330 820C520 690 900 760 970 1010C1040 1300 820 1450 600 1430C380 1410 270 1250 300 1010C310 920 360 860 430 830',1.45,.5,'red',{'stroke-width':12});
+T('?',190,1110,240,1.7,'#e4503a',200);
+// 2: 상품
+scene(2.5,5.2);
+T(C[3][0],540,340,80,2.55);HL('M150 500Q540 465 930 492',2.65,.35,92);T(C[3][1],540,515,118,2.68);
+const main=doodle(540,1150,1.9,2.75,1.5);
+T('이거!',190,1650,110,4.0,'#e4503a',320);P('M290 1600C360 1600 420 1560 440 1500M440 1500l-48 22M440 1500l4 54',4.2,.35,'red');
+star(160,780,56,4.1);star(930,760,42,4.3);star(930,1560,50,4.5);
+// 3: 쓰는 모습
+scene(5.2,7.4);
+T(C[4][0],540,340,80,5.3);HL('M150 500Q540 465 930 492',5.4,.3,90);T(C[4][1],540,515,116,5.42);
+const use=doodle(610,1060,1.65,5.25,.7);who('happy',230,1490,1.05);
+heart(150,860,6.0);heart(940,780,6.2);heart(900,1520,6.4);
+P('M220 980q-60 70 0 140M175 940q-90 110 0 220',5.9,.3,'red',{'stroke-width':9});
+// 4: 마무리
+scene(7.4,11);
+T(C[5][0],540,330,82,7.5);HL('M150 505Q540 465 930 495',7.6,.3,100);T(C[5][1],540,525,128,7.6);
+let card=null;
+if(window.PHOTO){
+ card=E('g',{},cur.g);E('rect',{x:280,y:600,width:520,height:580,fill:'#fff',stroke:'#23201d','stroke-width':6},card);
+ E('image',{href:window.PHOTO,x:300,y:620,width:480,height:480,preserveAspectRatio:'xMidYMid meet'},card);
+ E('text',{x:540,y:1152,'font-size':46,'text-anchor':'middle',fill:'#23201d'},card).textContent='실제 상품 사진';
+ [[285,610,-32],[795,610,32]].forEach(([x,y,r])=>E('rect',{x:x-75,y:y-23,width:150,height:46,fill:'#FFD34E',opacity:.85,transform:`rotate(${r} ${x} ${y})`},card));
+ P('M95 1215Q540 1202 985 1218Q1000 1265 982 1315Q540 1328 100 1315Q85 1265 98 1218',8.0,.4);T(window.NAME,540,1280,42,8.15,'#23201d',840);
+ HL('M110 1440H970',8.3,.3,165);P('M80 1348Q540 1334 1000 1352Q1020 1440 1000 1522Q540 1538 82 1522Q60 1440 82 1348',8.35,.4);
+ T("댓글에 '링크' 남기면",540,1420,60,8.45);T('DM으로 보내드려요',540,1496,60,8.55);
+ T('그림은 연출이에요. 실제 상품은 사진과 링크에서 확인해 주세요',540,1600,30,8.9,'#6d645b');
+}else{
+ doodle(540,800,1,7.6,.6);
+ P('M95 1010Q540 995 985 1012Q1000 1090 982 1140Q540 1155 100 1140Q85 1080 98 1012',8.15,.4);T(window.NAME,540,1090,44,8.3,'#23201d',840);
+ HL('M110 1300H970',8.45,.3,200);P('M80 1200Q540 1180 1000 1202Q1020 1300 1000 1400Q540 1418 82 1400Q60 1300 82 1200',8.5,.4);
+ T("댓글에 '링크' 남기면",540,1285,66,8.6);T('DM으로 보내드려요',540,1372,66,8.72);
+ T('그림은 연출이에요. 실제 상품은 링크에서 확인해 주세요',540,1650,30,9.1,'#6d645b');
+}
+// 광고 표시
+const lg=E('g',{},document.getElementById('s'));const lb=E('text',{x:1046,y:56,'font-size':34,'text-anchor':'end',fill:'#fff'},lg);lb.textContent='광고 · AI로 만든 연출 그림';
+let fitted=false;const lens=new Map();
+function init(){scenes.forEach(s=>s.g.style.display='');texts.forEach(o=>{const w=o.e.getComputedTextLength();if(w>o.max)o.e.setAttribute('font-size',o.size*o.max/w)});
+ const w=lb.getComputedTextLength()+40;lg.insertBefore(E('rect',{x:1066-w,y:14,width:w,height:60,rx:12,fill:'#161310',stroke:'#FFD34E','stroke-width':3},lg),lb);paths.forEach(p=>lens.set(p.e,p.e.getTotalLength()));props.flat().forEach(p=>lens.set(p.e,p.e.getTotalLength()+2));fitted=true}
+window.ready=Promise.resolve(window.PHOTO?(()=>{const i=new Image();i.src=window.PHOTO;return i.decode().catch(()=>{})})():0);
+window.seek=t=>{
+ if(!fitted)init();
+ if(card){const k=.6+.4*back((t-7.65)/.35);card.style.opacity=cl((t-7.65)/.12);card.setAttribute('transform',`translate(540 890) rotate(-1.5) scale(${k}) translate(-540 -890)`)}
+ document.getElementById('tb').setAttribute('seed',1+Math.floor(t*7)%3);
+ scenes.forEach(s=>{const on=t>=s.a-.0&&t<s.b+.18;s.g.style.display=on?'':'none';const inn=s.a?1-out((t-s.a)/.18):0,away=cl((t-s.b)/.18);s.g.setAttribute('transform',`translate(${inn*60-away*1080} 0)`);s.g.style.opacity=t<s.b?1-inn*.6:1-away});
+ paths.forEach(({e,s,dur})=>{const L=lens.get(e),u=cl((t-s)/dur);e.style.visibility=u>0?'visible':'hidden';e.style.strokeDasharray=u<1?L:'none';e.style.strokeDashoffset=u<1?L*(1-u):0});
+ props.flat().forEach(({e,s,dur,line,fill})=>{const L=lens.get(e),u=cl((t-s)/dur);e.style.visibility=u>0?'visible':'hidden';if(line){e.style.strokeDasharray=u<1?L:'none';e.style.strokeDashoffset=u<1?L*(1-u):0}if(fill)e.style.fillOpacity=.88*cl((t-s-dur*.5)/.25)});
+ texts.forEach(({e,x,y,s})=>{const k=s===0?1:back((t-s)/.3);e.style.opacity=s===0?1:cl((t-s)/.1);e.setAttribute('transform',`translate(${x} ${y}) scale(${.6+.4*k}) translate(${-x} ${-y})`)});
+ main.setAttribute('transform',`translate(0 ${t>4.3?Math.sin((t-4.3)*9)*8:0})`);use.setAttribute('transform',`rotate(${Math.sin(t*11)*2.5} 610 1060)`);
+};
+</script></body></html>

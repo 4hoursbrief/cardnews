@@ -1,0 +1,97 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><style>body{margin:0;width:1080px;height:1920px;overflow:hidden}canvas{display:block}</style></head><body><canvas id="c" width="1080" height="1920"></canvas><script src="props.js"></script><script src="person.js"></script><script>
+// 콜라주 방식: 찢은 종이 + 망점 + 스톱모션(초당 12장). window.THEME={key,cuts}, window.NAME, window.PHOTO
+const cv=document.getElementById('c'),g=cv.getContext('2d'),W=1080,H=1920,F='"Noto Sans CJK KR",sans-serif',TAU=6.283185,ink='#1d1a4a';
+const TH=window.THEME,C=TH.cuts,FR=TH.key==='frother';
+const cl=x=>Math.min(1,Math.max(0,x));
+const hash=n=>{const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x)};
+function torn(pts,amp,seed){const out=[];let k=seed*97;for(let i=0;i<pts.length;i++){const [x1,y1]=pts[i],[x2,y2]=pts[(i+1)%pts.length],L=Math.hypot(x2-x1,y2-y1),n=Math.max(2,Math.round(L/22)),nx=-(y2-y1)/L,ny=(x2-x1)/L;
+ for(let j=0;j<n;j++){const u=j/n,d=j?(hash(k++)-.5)*amp*2:0;out.push([x1+(x2-x1)*u+nx*d,y1+(y2-y1)*u+ny*d])}}return out}
+const path=(c,p)=>{c.beginPath();p.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath()};
+const rectPts=(w,h)=>[[-w/2,-h/2],[w/2,-h/2],[w/2,h/2],[-w/2,h/2]];
+function halftone(c,x0,y0,w,h,color,step,rmax,fx,fy,reach){c.fillStyle=color;for(let y=y0,r=0;y<y0+h;y+=step*.866,r++)for(let x=x0+(r%2)*step/2;x<x0+w;x+=step){const u=1-Math.hypot(x-fx,y-fy)/reach;if(u<=0)continue;c.beginPath();c.arc(x,y,rmax*u,0,TAU);c.fill()}}
+function sheet(base,dot,seed){const c=document.createElement('canvas');c.width=W+80;c.height=H;const x=c.getContext('2d');
+ const p=torn([[40,-30],[W+120,-30],[W+120,H+30],[40,H+30]],13,seed);
+ x.shadowColor='rgba(30,15,5,.45)';x.shadowOffsetX=-14;x.shadowBlur=18;path(x,p);x.fillStyle='#fffaf0';x.fill();x.shadowColor='transparent';
+ path(x,torn([[62,-30],[W+120,-30],[W+120,H+30],[62,H+30]],10,seed+5));x.fillStyle=base;x.fill();x.save();x.clip();
+ halftone(x,40,0,W,H,dot,26,11,W+40,120,900);halftone(x,40,0,W,H,dot,26,11,60,H-160,850);
+ for(let i=0;i<9000;i++){x.fillStyle=hash(i*3+seed)>.5?'rgba(255,255,255,.16)':'rgba(70,40,10,.10)';x.fillRect(hash(i+seed*11)*W+40,hash(i*7+seed)*H,2+hash(i*5)*4,2)}
+ x.restore();return c}
+const SHEETS=[sheet('#d9b98d','#b98f5e',1),sheet('#2f9e8f','#1f7a70',2),sheet('#ffb3a1','#f28d7c',3),sheet('#ffe9a8','#f4cc5c',4)];
+const START=[0,2.6,5.0,7.4];
+let T=0;const boil=k=>{const f=Math.floor(T*6);return [(hash(k*13+f)-.5)*5,(hash(k*29+f*3)-.5)*5,(hash(k*7+f*5)-.5)*.012]};
+const pop=l=>l<0?0:l<1/12?1.32:l<2/12?.93:l<3/12?1.04:1;
+function place(k,x,y,rot,l,fn){const s=pop(l);if(!s)return;const [jx,jy,jr]=boil(k);g.save();g.translate(x+jx,y+jy);g.rotate(rot+jr);g.scale(s,s);fn();g.restore()}
+function strip(text,size,bg,fg,seed,maxw=960){g.font=`900 ${size}px ${F}`;g.letterSpacing='-2px';let w=g.measureText(text).width;if(w+96>maxw){size*=(maxw-96)/w;g.font=`900 ${size}px ${F}`;w=g.measureText(text).width}
+ const h=size*1.45,o=torn(rectPts(w+96,h+26),7,seed),i=torn(rectPts(w+74,h),5,seed+3);
+ g.shadowColor='rgba(40,20,10,.35)';g.shadowOffsetX=9;g.shadowOffsetY=12;g.shadowBlur=3;path(g,o);g.fillStyle='#fffaf0';g.fill();g.shadowColor='transparent';path(g,i);g.fillStyle=bg;g.fill();
+ g.fillStyle=fg;g.textAlign='center';g.textBaseline='middle';g.fillText(text,0,4);g.letterSpacing='0px'}
+function cut(draw,fill,lw=8){g.beginPath();draw();g.save();g.shadowColor='rgba(40,20,10,.33)';g.shadowOffsetX=10;g.shadowOffsetY=13;g.shadowBlur=3;g.strokeStyle='#fffaf0';g.lineWidth=30;g.lineJoin='round';g.stroke();g.fillStyle='#fffaf0';g.fill();g.restore();g.beginPath();draw();g.fillStyle=fill;g.fill();g.lineWidth=lw;g.strokeStyle=ink;g.stroke()}
+// 상품 오려붙이기 (한 번 만들어 둠)
+let CUT=null;function prop(){if(!CUT){CUT=document.createElement('canvas');CUT.width=CUT.height=560;const flatc=document.createElement('canvas');flatc.width=flatc.height=560;const f=flatc.getContext('2d');f.translate(280,280);flat(f,PROPS[TH.key]);
+  f.setTransform(1,0,0,1,0,0);f.globalCompositeOperation='source-atop';halftone(f,0,0,560,560,'rgba(60,20,0,.14)',18,6,520,520,520);
+  const c=CUT.getContext('2d');c.translate(280,280);silhouette(c,PROPS[TH.key],30,'#fffaf0');c.setTransform(1,0,0,1,0,0);c.drawImage(flatc,0,0)}
+ g.shadowColor='rgba(40,20,10,.33)';g.shadowOffsetX=10;g.shadowOffsetY=13;g.shadowBlur=4;g.drawImage(CUT,-280,-280);g.shadowColor='transparent'}
+// 거품기 전용 소품
+function mug(){g.lineJoin=g.lineCap='round';
+ g.beginPath();g.ellipse(215,170,92,100,0,-1.35,1.35);g.strokeStyle='#fffaf0';g.lineWidth=82;g.stroke();g.strokeStyle=ink;g.lineWidth=62;g.stroke();g.strokeStyle='#ff6f61';g.lineWidth=46;g.stroke();
+ const body=()=>{g.moveTo(-215,0);g.lineTo(-200,300);g.quadraticCurveTo(-192,390,-100,392);g.lineTo(100,392);g.quadraticCurveTo(192,390,200,300);g.lineTo(215,0);g.closePath()};
+ cut(body,'#ff6f61');g.save();g.beginPath();body();g.clip();halftone(g,-230,0,460,400,'#e2513f',22,9,200,390,420);g.fillStyle='rgba(255,255,255,.28)';g.fillRect(-170,40,34,270);g.restore();
+ g.beginPath();g.ellipse(0,0,215,56,0,0,TAU);g.fillStyle='#fffaf0';g.fill();g.lineWidth=9;g.strokeStyle=ink;g.stroke();
+ g.beginPath();g.ellipse(0,6,190,40,0,0,TAU);g.fillStyle='#f6ecd6';g.fill()}
+function frother(spin){g.lineJoin=g.lineCap='round';
+ cut(()=>g.roundRect(-13,-300,26,292,12),'#cfd6de',7);cut(()=>g.roundRect(-58,-640,116,360,52),'#34304f');cut(()=>g.roundRect(-30,-318,60,54,14),'#cfd6de',7);
+ g.beginPath();g.arc(0,-545,27,0,TAU);g.fillStyle='#ff6f61';g.fill();g.lineWidth=6;g.strokeStyle='#fffaf0';g.stroke();
+ g.fillStyle='rgba(255,255,255,.22)';g.beginPath();g.roundRect(-38,-610,17,290,8);g.fill();
+ g.strokeStyle=ink;g.lineWidth=17;g.beginPath();g.ellipse(0,4,58,22,0,0,TAU);g.stroke();g.strokeStyle='#e3e8ee';g.lineWidth=9;g.stroke();
+ g.strokeStyle=ink;g.lineWidth=4;for(let i=0;i<12;i++){const a=i*TAU/12+spin;g.beginPath();g.arc(Math.cos(a)*58,4+Math.sin(a)*22,9,0,TAU);g.stroke()}}
+function swirl(l){g.save();g.strokeStyle='#fffaf0';g.lineWidth=13;g.lineCap='round';const f=Math.floor(l*12);for(const k of [-1,1])for(let i=0;i<2;i++){const r=150+i*62,a0=(f*.5+i)%1.2;g.beginPath();g.ellipse(0,0,r,r*.3,0,k>0?-.6+a0*.4:Math.PI-.6+a0*.4,k>0?.5+a0*.4:Math.PI+.5+a0*.4);g.stroke()}g.restore()}
+const FOAM=[[-140,-6,66],[130,-10,70],[-45,-20,84],[58,-24,80],[-100,-74,62],[104,-78,60],[6,-92,88],[-48,-150,60],[56,-152,66],[6,-206,56]];
+function foam(l){FOAM.forEach(([x,y,r],i)=>place(100+i,x,y,0,l-i*.11,()=>{g.shadowColor='rgba(60,35,10,.28)';g.shadowOffsetX=6;g.shadowOffsetY=9;g.beginPath();g.arc(0,0,r,0,TAU);g.fillStyle='#fffdf4';g.fill();g.shadowColor='transparent';g.lineWidth=5;g.strokeStyle='#e8d6ac';g.stroke();g.fillStyle='#f3e4bf';for(let k=0;k<4;k++){g.beginPath();g.arc((hash(i*9+k)-.5)*r,(hash(i*5+k*3)-.5)*r,5+hash(k+i)*7,0,TAU);g.fill()}}))}
+function spark(x,y,l,k,c){place(k,x,y,0,l,()=>cut(()=>{for(let i=0;i<8;i++){const a=i*TAU/8,r=i%2?17:52;g[i?'lineTo':'moveTo'](Math.cos(a)*r,Math.sin(a)*r)}g.closePath()},c,6))}
+const PH=window.PHOTO?new Image():null;if(PH)PH.src=window.PHOTO;window.ready=PH?PH.decode().catch(()=>{}):Promise.resolve();
+function polaroid(){g.shadowColor='rgba(40,20,10,.4)';g.shadowOffsetX=14;g.shadowOffsetY=18;g.shadowBlur=6;g.fillStyle='#fffdf8';g.fillRect(-310,-320,620,640);g.shadowColor='transparent';
+ g.fillStyle='#fff';g.fillRect(-278,-292,556,510);
+ if(PH&&PH.naturalWidth){const s=Math.min(540/PH.naturalWidth,494/PH.naturalHeight),w=PH.naturalWidth*s,h=PH.naturalHeight*s;g.drawImage(PH,-w/2,-37-h/2,w,h)}else{g.save();g.translate(0,-37);g.scale(1.05,1.05);flat(g,PROPS[TH.key]||[]);g.restore()}
+ g.fillStyle=ink;g.textAlign='center';g.textBaseline='middle';g.font=`900 46px ${F}`;g.fillText(PH?'실제 상품 사진':'그림 예시',0,268);
+ for(const [x,r] of [[-270,-.7],[270,.7]]){g.save();g.translate(x,-310);g.rotate(r);g.fillStyle='rgba(244,210,120,.82)';path(g,torn(rectPts(170,62),5,x>0?41:43));g.fill();g.restore()}}
+const mascot=(k,x,y,rot,l,s,o)=>place(k,x,y,rot,l,()=>popo(g,0,0,s,{paper:true,t:.5,...o}));
+function scene(n,l){
+ if(n===0){
+  place(1,540,400,-.045,l,()=>strip(C[0][0],92,'#fffaf0',ink,11));
+  place(2,540,590,.028,l-.25,()=>strip(C[0][1],132,'#ff6f61','#fffaf0',17));
+  if(FR)place(3,610,1100,.02,l-.42,mug);else place(3,670,1120,.05,l-.42,()=>{g.scale(1.14,1.14);prop()});
+  mascot(4,220,1330,-.05,l-.6,1.48,{mood:'think'});
+  place(5,300,1010,-.2,l-1.2,()=>strip('?',130,'#ffd23f',ink,23));
+ }else if(n===1){
+  const on=l>.95,d=cl(l/.55),drop=Math.floor(d*6)/6,sh=on?((Math.floor(l*12)%2)*10-5):0;
+  if(FR){place(3,610,1185,0,1,mug);
+   g.save();g.beginPath();g.rect(0,0,W,1195);g.clip();g.translate(610+sh,1179-(1-drop*drop)*560);g.rotate(.12);g.scale(.8,.8);frother(on?Math.floor(l*12)*.7:0);g.restore();
+   if(on){g.save();g.translate(610,1189);swirl(l);g.restore()}}
+  else{g.save();g.translate(672+sh*.5,1140-(1-drop*drop)*700);g.rotate((1-drop)*-.25);g.scale(1.38,1.38);prop();g.restore()}
+  if(on){spark(FR?385:330,FR?1040:930,l-1.0,41,'#ffd23f');spark(930,FR?960:860,l-1.25,43,'#fffaf0')}
+  place(6,540,375,.03,l-.05,()=>strip(C[3][0],104,'#fffaf0',ink,31));
+  place(7,540,570,-.03,l-.75,()=>strip(C[3][1],132,'#ffd23f',ink,37));
+  mascot(4,212,1335,.04,1,1.45,{mood:on?'wow':'smile'});
+ }else if(n===2){
+  place(8,540,390,-.03,l-.05,()=>strip(C[4][0],108,'#fffaf0',ink,47));
+  place(9,540,595,.03,l-.9,()=>strip(C[4][1],132,'#2f9e8f','#fffaf0',53));
+  if(FR){place(3,610,1185,0,1,mug);g.save();g.translate(610,1185);foam(l-.1);g.restore()}
+  else{const w=(Math.floor(l*6)%2?1:-1)*.035;place(3,672,1140,w,1,()=>{g.scale(1.38,1.38);prop()})}
+  spark(300,900,l-1.1,61,'#fffaf0');spark(920,850,l-1.3,67,'#ffd23f');spark(930,1330,l-1.5,71,'#fffaf0');
+  mascot(4,214,1335,-.04,1,1.45,{mood:'happy'});
+ }else{
+  place(10,540,185,-.022,l-.05,()=>strip(C[5][0],62,'#fffaf0',ink,73,900));
+  place(11,540,315,.018,l-.15,()=>strip(C[5][1],104,'#ff6f61','#fffaf0',77,940));
+  place(12,540,772,.022,l-.25,polaroid);
+  place(13,540,1165,-.012,l-.55,()=>strip(window.NAME,44,'#fffaf0',ink,87,920));
+  place(14,560,1270,-.02,l-.7,()=>strip("댓글에 '링크' 남기면",58,'#2f9e8f','#fffaf0',79,900));
+  place(15,540,1372,.012,l-.85,()=>strip('DM으로 보내드려요',58,'#2f9e8f','#fffaf0',89,900));
+  place(16,540,1490,0,l-1.0,()=>{g.fillStyle='#fffaf0';g.shadowColor='rgba(40,20,10,.3)';g.shadowOffsetY=8;path(g,torn(rectPts(1000,76),5,83));g.fill();g.shadowColor='transparent';g.fillStyle='#3a3550';g.textAlign='center';g.textBaseline='middle';g.font=`600 28px ${F}`;g.fillText(PH?'그림은 연출이에요. 실제 상품은 사진과 링크에서 확인해 주세요':'그림은 연출이에요. 실제 상품은 링크에서 확인해 주세요',0,0)});
+  mascot(17,136,955,-.1,l-.55,.92,{mood:'happy',t:Math.floor(T*6)/6,wave:true});
+ }}
+function label(){const lb='광고 · AI로 만든 연출 그림';g.font=`800 34px ${F}`;const w=g.measureText(lb).width+40;g.fillStyle='#161310';g.strokeStyle='#FFD34E';g.lineWidth=3;g.beginPath();g.roundRect(1066-w,14,w,60,12);g.fill();g.stroke();g.fillStyle='#fff';g.textBaseline='middle';g.textAlign='center';g.fillText(lb,1066-w/2,45)}
+window.draw=t=>{T=Math.floor(t*12+1e-4)/12;let n=0;while(n<3&&T>=START[n+1])n++;
+ g.clearRect(0,0,W,H);g.drawImage(SHEETS[n],-62,0);scene(n,T-START[n]);
+ if(n<3){const u=T-(START[n+1]-3/12);if(u>-1e-4){const x=[760,400,110][Math.min(2,Math.floor(u*12+1e-3))];g.drawImage(SHEETS[n+1],x-62,0)}}
+ label();return cv.toDataURL('image/jpeg',.92)};
+</script></body></html>
