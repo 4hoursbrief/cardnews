@@ -1,0 +1,61 @@
+{
+ "topic": "눈송이는 왜 육각형일까? ❄️",
+ "narration": [
+  "눈송이는 왜 하필 육각형 모양일까요?",
+  "눈은 구름 속 수증기가 얼면서 생겨요.",
+  "얼 때 물 분자들은 서로를 끌어당겨요.",
+  "그러면서 육각형 고리 모양으로 줄을 서요.",
+  "여기에 수증기가 더 붙으며 가지가 자라요.",
+  "차게 식힌 검은 천에 눈을 받아 관찰해 보세요."
+ ],
+ "captions": [
+  [
+   "눈송이는 왜",
+   "육각형일까?"
+  ],
+  [
+   "구름 속 수증기",
+   "얼어서 눈으로"
+  ],
+  [
+   "물 분자끼리",
+   "서로 끌당김"
+  ],
+  [
+   "육각형 고리로",
+   "줄 맞추기"
+  ],
+  [
+   "수증기가 붙어",
+   "가지가 쑥쑥"
+  ],
+  [
+   "차가운 검은 천",
+   "눈 관찰하기"
+  ]
+ ],
+ "tags": [
+  "눈송이",
+  "수증기",
+  "물 분자",
+  "육각형",
+  "결정 성장",
+  "관찰 팁"
+ ],
+ "post_caption": "새해 첫날, 눈이 온다면 눈송이를 자세히 들여다보세요. 작은 얼음 속에 숨은 육각형의 비밀은 물 분자에 있어요. ❄️",
+ "hashtags": [
+  "#생활과학",
+  "#눈결정",
+  "#눈송이",
+  "#겨울과학",
+  "#과학상식"
+ ],
+ "sources": [
+  "https://www.buffalo.edu/ubnow/stories/2018/01/benedict-snowflakes.html",
+  "https://www.gi.alaska.edu/alaska-science-forum/farewell-all-six-sides-ice-and-snow",
+  "https://www.snexplores.org/article/how-snowflake-made",
+  "https://scied.ucar.edu/activity/catching-snowflakes"
+ ],
+ "code": "const BG=[[10,20,52],[82,122,184],[58,88,146]];\nconst FX='snow';\nconst ICE=glow([190,235,255],128);\n\n// 눈송이: gr(0~1) 만큼 자란다\nfunction flake(x,y,r,rot,gr,lw){\n g.save();g.translate(x,y);g.rotate(rot);g.lineCap='round';g.lineJoin='round';\n const main=cl(gr/.6,0,1);\n const layer=(color,w)=>{\n  g.strokeStyle=color;g.lineWidth=w;\n  for(let i=0;i<6;i++){\n   g.save();g.rotate(i*TAU/6);g.beginPath();\n   g.moveTo(0,0);g.lineTo(0,-r*lerp(.18,1,main));\n   [[.34,.3,.2],[.57,.26,.42],[.79,.16,.62]].forEach(([at,len,st])=>{\n    const k=cl((gr-st)/.35,0,1);\n    if(k>0){const by=-r*at,d=r*len*k;\n     g.moveTo(-d*.82,by-d*.57);g.lineTo(0,by);g.lineTo(d*.82,by-d*.57);}\n   });\n   g.stroke();g.restore();\n  }\n };\n layer('#3f79c4',lw*1.8);layer('#f4fbff',lw);\n const h=r*.2;\n g.beginPath();\n for(let i=0;i<6;i++){const a=i*TAU/6-Math.PI/2;g.lineTo(Math.cos(a)*h,Math.sin(a)*h);}\n g.closePath();g.fillStyle='#d8f1ff';g.fill();g.strokeStyle='#3f79c4';g.lineWidth=lw*.45;g.stroke();\n g.restore();\n}\n\nfunction face(x,y,s){\n circle(x-17*s,y-6*s,7*s,'#132a52');circle(x+17*s,y-6*s,7*s,'#132a52');\n circle(x-15*s,y-9*s,2.5*s,'#fff');circle(x+19*s,y-9*s,2.5*s,'#fff');\n circle(x-28*s,y+10*s,8*s,'#ff8fab',.7);circle(x+28*s,y+10*s,8*s,'#ff8fab',.7);\n g.save();g.strokeStyle='#132a52';g.lineWidth=5*s;g.lineCap='round';\n g.beginPath();g.arc(x,y+6*s,11*s,.15*Math.PI,.85*Math.PI);g.stroke();g.restore();\n}\n\n// 물 분자: a1, a2 는 수소 두 개의 방향\nfunction mol(x,y,s,a1,a2){\n [a1,a2].forEach(a=>{\n  const hx=x+Math.cos(a)*60*s,hy=y+Math.sin(a)*60*s;\n  circle(hx,hy,31*s,'#ffffff');ring(hx,hy,31*s,'#5f8fca',5*s,1);\n });\n circle(x,y,52*s,'#6fc6ff');ring(x,y,52*s,'#2d6fb4',6*s,1);\n face(x,y,s);\n}\n\nfunction bond(x1,y1,x2,y2,a,t){\n if(a<=0)return;\n g.save();g.globalAlpha*=a;g.strokeStyle='#fff3a6';g.lineWidth=10;g.lineCap='round';\n g.setLineDash([4,24]);g.lineDashOffset=-t*50;\n g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke();g.restore();\n}\n\nfunction hexLine(x,y,r,rot,k,color,w){\n if(k<=0)return;\n g.save();g.strokeStyle=color;g.lineWidth=w;g.lineCap='round';g.lineJoin='round';\n g.beginPath();\n const P=i=>[x+Math.cos(rot+i*TAU/6)*r,y+Math.sin(rot+i*TAU/6)*r];\n g.moveTo(...P(0));\n const n=k*6;\n for(let i=1;i<=6;i++){\n  const q=cl(n-(i-1),0,1);if(q<=0)break;\n  const a=P(i-1),b=P(i);g.lineTo(lerp(a[0],b[0],q),lerp(a[1],b[1],q));\n }\n g.stroke();g.restore();\n}\n\nfunction cloud(x,y,s){\n g.save();g.translate(x,y);g.scale(s,s);\n path('M-270 80C-370 70 -360 -60 -250 -60C-250 -160 -110 -190 -50 -120C0 -220 190 -200 200 -80C310 -110 380 60 260 80Z','#eef6ff','#86abd8',10);\n face(0,0,1.5);\n g.restore();\n}\n\nconst SCENES=[\n // 0: 왜 육각형?\n (u,p,t)=>{\n  const k=back(ramp(u,0,.8));\n  dot(ICE,540,1060,430,.55);\n  flake(540,1060,310*k,Math.sin(t*.5)*.18,1,24);\n  const rot=-Math.PI/2+Math.sin(t*.5)*.18;\n  hexLine(540,1060,350,rot,ramp(u,.8,2),'#ffe27a',13);\n  for(let i=0;i<6;i++){\n   const q=ramp(u,.8+i*.2,1.1+i*.2);\n   if(q>0){const a=rot+i*TAU/6;circle(540+Math.cos(a)*350,1060+Math.sin(a)*350,26*back(q)*(1+.12*Math.sin(t*6+i)),'#ffe27a');}\n  }\n  const q=back(ramp(u,1.6,2.1));\n  if(q>0){\n   label('?',175,760+Math.sin(t*3)*14,130*q,'#ffe27a');\n   label('?',905,1360+Math.cos(t*3)*14,110*q,'#ffe27a');\n  }\n },\n // 1: 구름 속 수증기가 언다\n (u,p,t)=>{\n  cloud(540,830+Math.sin(t*1.4)*10,1.12);\n  for(let i=0;i<9;i++){\n   const q=(u*.27+i/9)%1;\n   const x=190+((i*4)%9)*87+Math.sin(t*2+i)*22;\n   const y=1430-q*450;\n   const a=span(q,0,1,.12);\n   const froze=ramp(q,.45,.6);\n   g.save();g.globalAlpha*=a*(1-froze);\n   mol(x,y,.5,Math.PI*.2+Math.sin(t*3+i)*.3,Math.PI*.8+Math.sin(t*3+i)*.3);\n   g.restore();\n   if(froze>0){\n    g.save();g.globalAlpha*=a*froze;\n    dot(ICE,x,y,75,.8);\n    flake(x,y,52*back(froze),t+i,1,7);\n    g.restore();\n   }\n  }\n  // 온도계: 내려간다\n  const h=lerp(230,60,io(ramp(u,.3,2.4)));\n  rr(898,1080,52,300,26,'#fff','#3f6ca8',7);\n  rr(912,1350-h,24,h,12,'#4fa8ff');\n  circle(924,1385,48,'#4fa8ff');ring(924,1385,48,'#3f6ca8',7,1);\n },\n // 2: 물 분자끼리 끌어당긴다\n (u,p,t)=>{\n  const k=io(ramp(u,.3,2.2));\n  const from=[[220,790],[880,860],[190,1340],[860,1350],[540,720]];\n  const to=[[385,970],[705,975],[385,1210],[700,1220],[542,840]];\n  const pos=from.map(([x,y],i)=>[lerp(x,to[i][0],k)+Math.sin(t*2.6+i*2)*9,lerp(y,to[i][1],k)+Math.cos(t*2.2+i)*9]);\n  const c=[540+Math.sin(t*2)*7,1095+Math.cos(t*2.4)*7];\n  dot(ICE,c[0],c[1],300,.35+.15*Math.sin(t*4));\n  pos.forEach(([x,y])=>bond(lerp(x,c[0],.22),lerp(y,c[1],.22),lerp(c[0],x,.22),lerp(c[1],y,.22),ramp(u,.4,.9),t));\n  pos.forEach(([x,y],i)=>{\n   const a=Math.atan2(y-c[1],x-c[0])+Math.sin(t*2+i)*.15;\n   mol(x,y,.95,a-.91,a+.91);\n  });\n  mol(c[0],c[1],1.2,Math.PI*.2,Math.PI*.8);\n },\n // 3: 육각형 고리\n (u,p,t)=>{\n  const k=io(ramp(u,.2,1.8));\n  const R=245,cy=1060;\n  const from=[[560,720],[900,850],[800,1380],[470,1300],[170,1200],[240,770]];\n  const pos=from.map(([x,y],i)=>{\n   const a=-Math.PI/2+i*TAU/6;\n   return [lerp(x,540+Math.cos(a)*R,k)+Math.sin(t*3+i)*6,lerp(y,cy+Math.sin(a)*R,k)+Math.cos(t*2.7+i)*6];\n  });\n  dot(ICE,540,cy,390,ramp(u,2,2.6)*.7);\n  pos.forEach(([x,y],i)=>{const n=pos[(i+1)%6];bond(x,y,n[0],n[1],ramp(u,1.4,1.9),t);});\n  pos.forEach(([x,y],i)=>{\n   const a=-Math.PI/2+i*TAU/6;\n   const wob=(1-k)*(t*1.5+i);\n   mol(x,y,1,a+wob,a+TAU/3+wob);\n  });\n  hexLine(540,cy,135,-Math.PI/2,ramp(u,1.9,2.8),'#ffe27a',16);\n  const s=back(ramp(u,2.6,3.1));\n  if(s>0)flake(540,cy,85*s,t*.6,.4,11);\n },\n // 4: 가지가 자란다\n (u,p,t)=>{\n  const gr=ramp(p,.04,.88);\n  const cy=1060,rot=t*.08;\n  dot(ICE,540,cy,420,.3+gr*.35);\n  flake(540,cy,345,rot,gr,23);\n  const tip=345*lerp(.18,1,cl(gr/.6,0,1));\n  for(let i=0;i<18;i++){\n   const q=(u*.6+i*.137)%1;\n   const a=rot-Math.PI/2+(i%6)*TAU/6+Math.sin(i*5)*.16*(1-q);\n   const d=lerp(430,tip,q*q);\n   const x=540+Math.cos(a)*d,y=cy+Math.sin(a)*cl(d,0,385);\n   g.save();g.globalAlpha*=span(q,0,1,.15);\n   dot(ICE,x,y,48,.8);\n   mol(x,y,.34,a-.9,a+.9);\n   g.restore();\n  }\n },\n // 5: 차가운 검은 천으로 관찰\n (u,p,t)=>{\n  rr(115,820,850,620,55,'#10131c','#aab8d4',10);\n  for(let i=1;i<8;i++)path(`M${115+i*106} 835Q${135+i*106} 1130 ${115+i*106} 1425`,'','rgba(255,255,255,.05)',5);\n  const spots=[[230,930,48],[410,1330,40],[800,940,55],[870,1270,42],[270,1180,36],[620,880,34]];\n  spots.forEach(([x,y,r],i)=>{\n   const k=out(ramp(u,i*.18,i*.18+.9));\n   if(k>0)flake(x+Math.sin(k*8+i)*25*(1-k),lerp(690,y,k),r,i+(1-k)*3,1,6);\n  });\n  const lx=525+Math.sin(u*1.1)*65,ly=1100+Math.cos(u*1.4)*35;\n  const s=back(ramp(u,.6,1.2));\n  if(s>0){\n   g.save();g.translate(lx,ly);g.scale(s,s);\n   g.save();g.rotate(-Math.PI/4);rr(-37,215,74,175,30,'#d98a4e','#7c4725',8);g.restore();\n   circle(0,0,230,'#182238');\n   g.save();g.beginPath();g.arc(0,0,230,0,TAU);g.clip();\n   dot(ICE,0,0,250,.4);\n   flake(0,0,190,t*.25,1,17);\n   g.restore();\n   ring(0,0,230,'#ffd36e',24,1);\n   path('M-180 -70Q-145 -160 -55 -188','','rgba(255,255,255,.65)',15);\n   g.restore();\n  }\n  // 반짝임\n  [[175,730],[900,735],[760,770]].forEach(([x,y],i)=>{\n   const r=22+12*Math.sin(t*4+i*2);\n   path(`M${x} ${y-r}Q${x} ${y} ${x+r} ${y}Q${x} ${y} ${x} ${y+r}Q${x} ${y} ${x-r} ${y}Q${x} ${y} ${x} ${y-r}Z`,'#dff4ff');\n  });\n }\n];\n\nconst SFX=[\n [0,.1,'air',1],[0,1.7,'bell',84],\n [1,.3,'air',1.6],[1,1.8,'bell',88],\n [2,.4,'hum',1.6],[2,2.1,'drop'],\n [3,1.8,'drop'],[3,2.6,'bell',91],\n [4,.3,'air',1.8],[4,1.6,'bell',86],[4,2.5,'bell',93],\n [5,.3,'air',1],[5,1,'bell',88]\n];\n",
+ "post": "눈송이는 왜 하필 육각형 모양일까요?\n\n새해 첫날, 눈이 온다면 눈송이를 자세히 들여다보세요. 작은 얼음 속에 숨은 육각형의 비밀은 물 분자에 있어요. ❄️\n\n내레이션은 AI 음성(Supertonic)이에요.\n\n#생활과학 #눈결정 #눈송이 #겨울과학 #과학상식"
+}
