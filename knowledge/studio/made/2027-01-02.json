@@ -1,0 +1,61 @@
+{
+ "topic": "눈을 밟으면 왜 뽀드득 소리가 날까? ⛄",
+ "narration": [
+  "눈을 밟으면 왜 뽀드득 소리가 날까요?",
+  "눈은 작은 얼음 알갱이가 쌓인 거예요.",
+  "밟으면 알갱이들이 눌리며 서로 비벼져요.",
+  "추울수록 마찰이 커지고 잘 부서져 소리가 나요.",
+  "0도에 가까우면 살짝 녹아 소리가 작아져요.",
+  "눈길에서는 보폭을 줄여 천천히 걸어요."
+ ],
+ "captions": [
+  [
+   "눈 밟으면 왜",
+   "뽀드득할까요?"
+  ],
+  [
+   "쌓인 눈은",
+   "작은 얼음 알갱이"
+  ],
+  [
+   "밟는 순간",
+   "눌리고 비벼져요"
+  ],
+  [
+   "추울수록 마찰 커지고",
+   "잘 부서져요"
+  ],
+  [
+   "0도에 가까우면",
+   "소리가 작아져요"
+  ],
+  [
+   "보폭을 줄여",
+   "천천히 걸어요"
+  ]
+ ],
+ "tags": [
+  "뽀드득",
+  "얼음 알갱이",
+  "꾹꾹",
+  "마찰",
+  "살짝 녹는 눈",
+  "천천히"
+ ],
+ "post_caption": "눈길의 뽀드득 소리는 얼음 알갱이가 눌리며 비벼지고 부서질 때 나요. 추운 날일수록 더 잘 들린답니다. 오늘 눈을 밟으면 귀 기울여 보세요 ⛄",
+ "hashtags": [
+  "#생활과학",
+  "#과학상식",
+  "#겨울",
+  "#눈",
+  "#뽀드득"
+ ],
+ "sources": [
+  "https://cimss.ssec.wisc.edu/wxwise/squeak.html",
+  "https://nsidc.org/learn/parts-cryosphere/snow/science-snow",
+  "https://www.scientificamerican.com/article/why-does-snow-squeak-when-stepped-on/",
+  "https://www.mentalfloss.com/article/74085/why-does-snow-squeak-when-you-step-it",
+  "https://m.korea.kr/briefing/policyBriefingView.do?newsId=148845604"
+ ],
+ "code": "// 오류가 난 틀의 draw 코드는 볼 수 없어 원인은 추정입니다(실행 확인 못 함).\n// 틀의 전역 이름과 겹쳤을 가능성에 대비해, 직접 만든 전역 이름에 모두 ns 접두어를 붙였습니다.\nconst BG=[[16,30,68],[104,142,198],[178,204,236]];\nconst FX='snow';\n\nconst nsLine='#5b7fb8';\nconst nsHalo=glow([255,255,255],120);\n\nfunction nsGround(y,dx,dent){\n path(`M90 ${y}Q180 ${y-28} ${dx-230} ${y}C${dx-160} ${y} ${dx-190} ${y+dent} ${dx-100} ${y+dent}L${dx+150} ${y+dent}C${dx+230} ${y+dent} ${dx+200} ${y} ${dx+270} ${y}Q900 ${y-30} 990 ${y}L990 1430Q990 1460 960 1460L120 1460Q90 1460 90 1430Z`,'#f4f9ff',nsLine,8);\n for(let i=0;i<14;i++) circle(140+(i*137)%800,y+dent+35+(i*53)%70,6+(i%3)*3,'#c5daf5');\n}\n\nfunction nsBoot(x,y,s,rot){\n g.save();g.translate(x,y);g.rotate(rot);g.scale(s,s);\n path('M-150 -340L30 -340L40 -185C60 -140 220 -160 235 -75C242 -45 230 -30 205 -30L-160 -30C-180 -130 -170 -240 -150 -340Z','#e8604c','#8e2f2a',10);\n rr(-175,-375,230,70,35,'#fff1d6','#b98f62',8);\n rr(-175,-45,420,45,18,'#4a3550','#2a1c30',7);\n for(let i=0;i<6;i++) rr(-155+i*68,-8,38,24,7,'#4a3550');\n path('M-30 -265L45 -245M-35 -215L50 -195','','#ffd9b0',13);\n g.restore();\n}\n\nfunction nsBurst(x,y,k,s){\n if(k<=0||k>=1) return;\n g.save();g.translate(x,y);g.scale(s,s);g.globalAlpha*=1-k*k;\n for(let i=0;i<7;i++){\n  g.save();g.rotate(-Math.PI+i*Math.PI/6);\n  const r=90+out(k)*130;\n  path(`M${r} 0l26 -18l24 34l26 -18`,'','#2d4a86',20);\n  path(`M${r} 0l26 -18l24 34l26 -18`,'','#ffe36b',11);\n  g.restore();\n }\n g.restore();\n}\n\nfunction nsGrain(x,y,r,rot,mood,sq){\n g.save();g.translate(x,y);g.scale(1+(sq||0)*.16,1-(sq||0)*.16);\n g.save();g.rotate(rot);\n let d='';\n for(let i=0;i<6;i++){const a=i*TAU/6;d+=(i?'L':'M')+(Math.cos(a)*r).toFixed(1)+' '+(Math.sin(a)*r).toFixed(1);}\n path(d+'Z','#dff2ff','#6fa3da',8);\n path(`M${-r*.6} ${-r*.18}L${-r*.3} ${-r*.65}L${r*.15} ${-r*.68}`,'','#ffffff',10);\n g.restore();\n if(mood===1){\n  circle(-r*.28,0,r*.09,'#23345c');circle(r*.28,0,r*.09,'#23345c');\n  path(`M${-r*.16} ${r*.22}Q0 ${r*.42} ${r*.16} ${r*.22}`,'','#23345c',6);\n }else if(mood===2){\n  path(`M${-r*.42} ${-r*.12}L${-r*.2} 0L${-r*.42} ${r*.12}M${r*.42} ${-r*.12}L${r*.2} 0L${r*.42} ${r*.12}`,'','#23345c',7);\n  circle(0,r*.34,r*.12,'#23345c');\n }\n circle(-r*.48,r*.2,r*.1,'#ffaac0',.8);circle(r*.48,r*.2,r*.1,'#ffaac0',.8);\n g.restore();\n}\n\nfunction nsSpark(x,y,s,a){\n if(a<=0) return;\n g.save();g.translate(x,y);g.scale(s,s);g.globalAlpha*=a;\n path('M0 -40L10 -10L40 0L10 10L0 40L-10 10L-40 0L-10 -10Z','#ffe36b','#e08a1e',5);\n g.restore();\n}\n\nfunction nsThermo(x,y,level,col){\n rr(x-42,y-290,84,490,42,'#ffffff',nsLine,9);\n circle(x,y+210,76,'#ffffff');ring(x,y+210,76,nsLine,9);\n circle(x,y+210,54,col);\n const h=40+level*390;\n rr(x-18,y+190-h,36,h+10,18,col);\n for(let i=0;i<6;i++) path(`M${x+44} ${y-220+i*65}l28 0`,'','#ffffff',8);\n}\n\nfunction nsWater(x,y,s,a){\n if(a<=0) return;\n g.save();g.globalAlpha*=a;g.translate(x,y);g.scale(s,s);\n path('M0 -46C14 -18 30 0 30 18C30 36 16 48 0 48C-16 48 -30 36 -30 18C-30 0 -14 -18 0 -46Z','#8fd3ff','#3f8fd0',6);\n g.restore();\n}\n\nfunction nsSnowman(x,y,t,hop){\n g.save();g.translate(x,y-hop*40);\n circle(0,0,85,'#ffffff');ring(0,0,85,nsLine,7);\n circle(0,-125,62,'#ffffff');ring(0,-125,62,nsLine,7);\n rr(-66,-84,132,30,15,'#e8604c','#8e2f2a',5);\n circle(-22,-140,8,'#23345c');circle(20,-140,8,'#23345c');\n path('M-4 -122L-62 -110L-4 -102Z','#ff9a3c','#c96a18',4);\n rr(-45,-215,90,42,14,'#35508f','#1f2f5c',5);circle(0,-224,16,'#ffffff');\n const w=Math.sin(t*5)*15;\n path(`M75 -20L140 ${-70+w}M-75 -20L-130 ${-55-w}`,'','#7a5236',11);\n g.restore();\n}\n\nconst nsPile=[];\nfor(let row=0;row<6;row++){\n for(let col=0;col<7;col++){\n  const x=-330+col*112+(row%2)*56+(rnd()-.5)*18;\n  const y=-150+row*93+(rnd()-.5)*14;\n  if(x*x+y*y<365*365) nsPile.push({x,y,r:58+rnd()*9,a:rnd()*TAU,f:rnd()});\n }\n}\n\nconst SCENES=[\n (u,p,t)=>{\n  const q=(u%1.4)/1.4;\n  const press=io(ramp(q,.05,.34))*(1-io(ramp(q,.66,.96)));\n  const by=lerp(1080,1320,press);\n  const dent=Math.max(0,by-1260)*ramp(u,0,.3);\n  nsSnowman(820,1175,t,span(q,.33,.62,.1));\n  nsGround(1260,430,dent);\n  nsBoot(420,by,1.05,-.08*(1-press));\n  nsBurst(440,1250,(q-.32)/.4,1.3);\n  for(let i=0;i<10;i++){\n   const k=ramp(q,.32,.7),a=-Math.PI+i*.34;\n   if(k>0&&k<1) circle(440+Math.cos(a)*(150+k*180),1270+Math.sin(a)*k*190+k*k*90,13,'#ffffff',1-k);\n  }\n },\n (u,p,t)=>{\n  lens(out(cl(u/.6,0,1)),1,()=>{\n   nsPile.forEach((b,i)=>{\n    const delay=(5-(b.y+150)/93)*.14+b.f*.15;\n    const k=out(ramp(u,.2+delay,.8+delay));\n    if(k>0) nsGrain(b.x,lerp(b.y-500,b.y,k)+Math.sin(t*2+i)*4,b.r,b.a+(1-k)*3,1,0);\n   });\n   for(let i=0;i<6;i++) nsSpark(-260+(i*107)%520,-250+(i*71)%170,.7,Math.max(0,Math.sin(t*3+i*2))*ramp(u,.8,1.3));\n  },'rgba(36,72,132,.75)');\n },\n (u,p,t)=>{\n  const q=(u%1.5)/1.5;\n  const press=io(ramp(q,.05,.38))*(1-io(ramp(q,.72,.98)));\n  lens(1,1,()=>{\n   nsPile.forEach((b,i)=>{\n    const floor=330;\n    const y=floor-(floor-b.y)*(1-press*.3);\n    const rub=Math.sin(t*22+i*2.4)*11*press;\n    nsGrain(b.x*(1+press*.05)+rub,y,b.r,b.a+rub*.012,press>.45?2:1,press);\n   });\n   const top=lerp(-330,-90,press);\n   rr(-300,top-200,600,160,60,'#e8604c','#8e2f2a',10);\n   rr(-320,top-80,640,70,24,'#4a3550','#2a1c30',8);\n   for(let i=0;i<8;i++) rr(-300+i*78,top-22,48,34,9,'#4a3550');\n   for(let i=0;i<9;i++) nsSpark(-260+(i*137)%520,-20+(i*89)%290,.8+Math.sin(t*14+i)*.25,press*span((t*2.3+i*.31)%1,0,1,.3));\n  },'rgba(36,72,132,.75)');\n  nsBurst(540,1000,(q-.32)/.42,1.6);\n },\n (u,p,t)=>{\n  nsThermo(195,1050,lerp(.65,.12,io(ramp(u,.1,1.4))),'#3f7ee8');\n  for(let i=0;i<5;i++){\n   g.save();g.translate(130+(i*83)%190,700+((t*70+i*97)%180));g.rotate(t+i);g.drawImage(FLAKE,-30,-30,60,60);g.restore();\n  }\n  const s=Math.sin(t*9);\n  dot(nsHalo,630,1070,330,.35);\n  nsGrain(590+s*60,945,135,.2+s*.05,2,.2);\n  nsGrain(670-s*60,1190,135,.7-s*.05,2,.2);\n  for(let i=0;i<5;i++) nsSpark(500+i*65+s*20,1068+(i%2?16:-16),1+.35*Math.sin(t*17+i),ramp(u,.3,.7));\n  for(let i=0;i<10;i++){\n   const q=(t*1.2+i*.1)%1,side=i%2?1:-1;\n   g.save();g.globalAlpha*=(1-q)*ramp(u,.8,1.2);\n   g.translate(630+side*(120+q*220),1070+((i*47)%160-80)*(1+q)+q*q*150);g.rotate(q*6+i);\n   path('M-28 14L0 -30L30 18Z','#dff2ff','#4f83c4',6);\n   g.restore();\n  }\n  nsBurst(650,900,((u+.4)%1)/.8,1.1);\n },\n (u,p,t)=>{\n  nsThermo(195,1050,lerp(.12,.68,io(ramp(u,0,1.2))),'#ff8a4c');\n  label('0°',195,715,60,'#ffffff');\n  const s=Math.sin(t*2.4);\n  path(`M370 1280Q620 ${1240+s*8} 900 1285Q930 1350 790 1360Q640 1395 490 1360Q340 1345 370 1280Z`,'#8fd3ff','#3f8fd0',8);\n  [[520+s*25,1150,130,0],[745-s*25,1165,120,1]].forEach(([x,y,r,i])=>{\n   circle(x,y,r+14,'#8fd3ff',.8);\n   circle(x,y,r,'#e6f6ff');ring(x,y,r,'#6fa3da',7);\n   path(`M${x-r*.65} ${y-r*.2}Q${x-r*.5} ${y-r*.65} ${x-r*.05} ${y-r*.7}`,'','#ffffff',15);\n   path(`M${x-48} ${y}q18 -22 36 0M${x+12} ${y}q18 -22 36 0M${x-18} ${y+34}q18 18 36 0`,'','#23345c',8);\n   const q=(t*.7+i*.5)%1;\n   nsWater(x+(i?70:-70),y+60+q*150,.85,ramp(u,.5,1)*span(q,0,1,.2));\n  });\n  const q=(u%1.5)/1.5;\n  g.save();g.globalAlpha*=(1-q)*.8;\n  for(let i=0;i<2;i++){\n   const r=40+i*40+q*50;\n   g.beginPath();g.arc(635,985,r,-Math.PI*.72,-Math.PI*.28);g.strokeStyle='#ffffff';g.lineWidth=9;g.lineCap='round';g.stroke();\n  }\n  g.restore();\n },\n (u,p,t)=>{\n  nsGround(1300,540,0);\n  const x=lerp(280,760,p),w=Math.sin(t*6);\n  for(let i=0;i<12;i++){\n   const fx=160+i*58;\n   if(fx<x-60){g.save();g.translate(fx,1345+(i%2)*40);g.scale(1,.5);circle(0,0,25,'#8fb0de');g.restore();}\n  }\n  g.save();g.translate(x,1310);\n  rr(-90+Math.max(0,w)*24,-12-Math.max(0,w)*26,85,36,18,'#ffa53c','#c96a18',6);\n  rr(5+Math.max(0,-w)*24,-12-Math.max(0,-w)*26,85,36,18,'#ffa53c','#c96a18',6);\n  g.rotate(w*.09);\n  path('M0 -400C130 -400 165 -270 160 -160C160 -50 100 0 0 0C-100 0 -160 -50 -160 -160C-165 -270 -130 -400 0 -400Z','#2f416f','#182448',9);\n  path('M20 -300C90 -310 130 -210 125 -130C120 -55 80 -22 20 -22C-50 -22 -90 -60 -90 -130C-90 -220 -45 -290 20 -300Z','#ffffff');\n  circle(5,-305,15,'#ffffff');circle(80,-305,15,'#ffffff');\n  circle(9,-305,9,'#182448');circle(84,-305,9,'#182448');\n  path('M30 -280L115 -262L35 -236Z','#ffa53c','#c96a18',5);\n  circle(-25,-260,18,'#ffaac0',.85);\n  rr(-135,-235,275,44,22,'#e8604c','#8e2f2a',6);\n  path(`M-145 -200Q-230 ${-140-w*25} -190 ${-90-w*20}Q-150 -110 -130 -150Z`,'#2f416f','#182448',7);\n  g.restore();\n  for(let i=0;i<3;i++){\n   const q=(t*.8+i/3)%1;\n   circle(x+140+q*90,1010-q*70,12+q*22,'#ffffff',(1-q)*.7);\n  }\n }\n];\n\nconst SFX=[\n [0,.45,'chop'],[0,1.85,'chop'],[0,3.25,'chop'],\n [1,.3,'air',1.2],[1,1.4,'bell',88],\n [2,.45,'chop'],[2,1.95,'chop'],\n [3,.3,'chop'],[3,1,'chop'],[3,1.7,'chop'],\n [4,.6,'drop'],[4,1.6,'drop'],\n [5,.5,'chop'],[5,1.55,'chop'],[5,2.4,'bell',91]\n];\n"
+}
