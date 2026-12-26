@@ -1,0 +1,58 @@
+{
+ "topic": "겨울에 쇠는 왜 나무보다 더 차갑게 느껴질까? 🧤",
+ "narration": [
+  "겨울에 쇠는 왜 나무보다 차갑게 느껴질까요?",
+  "같은 곳에 오래 두면 둘의 온도는 같아져요.",
+  "차이는 열을 전달하는 빠르기에 있어요.",
+  "쇠는 손의 열을 빠르게 가져가요.",
+  "나무는 열을 천천히 전달해서 덜 차가워요.",
+  "추운 날 쇠 난간은 장갑을 끼고 잡아요."
+ ],
+ "captions": [
+  [
+   "쇠는 나무보다",
+   "왜 더 차가울까?"
+  ],
+  [
+   "같은 곳에 두면",
+   "온도는 같아요"
+  ],
+  [
+   "차이는 바로",
+   "열 전달 빠르기"
+  ],
+  [
+   "쇠는 손의 열을",
+   "빠르게 가져가요"
+  ],
+  [
+   "나무는 열을",
+   "천천히 전달해요"
+  ],
+  [
+   "쇠 난간을 잡을 땐",
+   "장갑을 껴요"
+  ]
+ ],
+ "tags": [
+  "쇠와 나무",
+  "같은 온도",
+  "열전도",
+  "쇠",
+  "나무",
+  "장갑"
+ ],
+ "post_caption": "같은 곳에 있던 쇠와 나무, 왜 쇠가 더 차갑게 느껴질까요? 비밀은 손의 열이 빠져나가는 속도에 있어요. 🧤",
+ "hashtags": [
+  "#생활과학",
+  "#과학상식",
+  "#겨울",
+  "#열전도",
+  "#지식쇼츠"
+ ],
+ "sources": [
+  "https://hyperphysics.gsu.edu/hbase/thermo/woodmet.html",
+  "https://van.physics.illinois.edu/ask/listing/1829"
+ ],
+ "code": "const BG=[[24,38,76],[78,112,166],[196,216,236]];\nconst FX='snow';\nconst HOT=glow([255,150,60],96), COLD=glow([110,200,255],200), WARMG=glow([255,190,110],200);\nconst INK='#243049';\n\nfunction face(x,y,s,mood){g.save();g.translate(x,y);g.scale(s,s);\n circle(-52,0,13,INK);circle(52,0,13,INK);circle(-48,-4,4,'#fff');circle(56,-4,4,'#fff');\n circle(-84,26,18,'#ff8fa0',.55);circle(84,26,18,'#ff8fa0',.55);\n if(mood==='cold') path('M-28 36L-14 26L0 36L14 26L28 36','',INK,7);\n else if(mood==='o') circle(0,34,13,INK);\n else path('M-24 24Q0 52 24 24','',INK,8);\n g.restore()}\n\nfunction metal(x,y,w,h){\n rr(x-w/2,y,w,h,28,'#b9c9da','#66788f',9);\n rr(x-w/2+14,y+14,w-28,h*.22,14,'#e4eef8');\n path(`M${x-w*.34} ${y+h-22}L${x-w*.18} ${y+22}`,'','rgba(255,255,255,.75)',18);\n path(`M${x-w*.24} ${y+h-22}L${x-w*.14} ${y+h*.45}`,'','rgba(255,255,255,.6)',8)}\n\nfunction wood(x,y,w,h){\n rr(x-w/2,y,w,h,28,'#c98d52','#7d4f28',9);\n rr(x-w/2+14,y+14,w-28,h*.2,14,'#e0aa6c');\n [.4,.66,.86].forEach((k,i)=>path(`M${x-w/2+20} ${y+h*k}C${x-w*.2} ${y+h*k-22+i*8} ${x+w*.1} ${y+h*k+20} ${x+w/2-20} ${y+h*k-6}`,'','rgba(125,79,40,.55)',6))}\n\nfunction hand(x,y,cold,s=1){g.save();g.translate(x,y);g.scale(s,s);\n const c=rgb([lerp(255,160,cold),lerp(207,196,cold),lerp(172,244,cold)],1), e='#a8675a';\n g.save();g.translate(-95,-190);g.rotate(.6);rr(-30,-20,60,135,30,c,e,7);g.restore();\n [118,150,142,108].forEach((len,i)=>rr(-106+i*54,-len-4,50,len,25,c,e,7));\n rr(-108,-250,216,142,55,c);\n rr(-104,-360,208,130,32,'#e8667a','#a93b55',8);\n rr(-116,-262,232,48,22,'#fff3e6','#a93b55',7);\n g.restore()}\n\nfunction thermo(x,y,level){\n rr(x-28,y,56,250,28,'#fff','#52627c',8);\n circle(x,y+270,50,'#fff');ring(x,y+270,50,'#52627c',8);\n circle(x,y+270,34,'#4da3ff');\n rr(x-13,y+250-220*level,26,220*level+10,13,'#4da3ff');\n for(let i=0;i<5;i++) path(`M${x+32} ${y+40+i*40}L${x+54} ${y+40+i*40}`,'','#fff',7)}\n\nfunction flake(x,y,r,rot){g.save();g.translate(x,y);g.rotate(rot);g.drawImage(FLAKE,-r,-r,r*2,r*2);g.restore()}\n\nfunction spark(x,y,s,a){if(a<=0)return;g.save();g.globalAlpha*=a;g.translate(x,y);g.scale(s,s);\n path('M0 -36Q6 -6 36 0Q6 6 0 36Q-6 6 -36 0Q-6 -6 0 -36Z','#fff6b0','#f0b840',4);g.restore()}\n\nfunction heat(x,y,r,a){dot(HOT,x,y,r*2.6,a*.8);circle(x,y,r,'#ff9a3d',a);circle(x-r*.3,y-r*.3,r*.3,'#ffe0b0',a)}\n\nconst SCENES=[\n (u,p,t)=>{\n  dot(COLD,310,1240,270,.6+Math.sin(t*3)*.15);\n  const sh=Math.sin(t*38)*5;\n  metal(310+sh,1130,340,270);face(310+sh,1270,1,'cold');\n  wood(770,1130,340,270);face(770,1270,1,'smile');\n  const k=io(span(u,.2,1.2)>0?ramp(u,.2,1.2):0);\n  hand(310+sh*.6,lerp(1040,1140,k),ramp(u,1.1,1.8),.85);\n  g.save();g.translate(720,890+Math.sin(t*3)*18);g.rotate(Math.sin(t*2)*.09);\n  const s=back(ramp(u,.3,.9));g.scale(s,s);\n  path('M-75 -80C-75 -190 90 -195 90 -85C90 -10 5 -10 5 70','','#fff',62);\n  path('M-75 -80C-75 -190 90 -195 90 -85C90 -10 5 -10 5 70','','#ffc94d',36);\n  circle(5,155,34,'#fff');circle(5,155,23,'#ffc94d');g.restore();\n  for(let i=0;i<5;i++){const q=(t*.35+i*.2)%1;flake(140+i*40+Math.sin(t+i)*25,850+q*260,22,t+i)}\n },\n (u,p,t)=>{\n  rr(110,1365,860,48,20,'#8c6a52','#573d2e',7);\n  const level=lerp(.82,.28,io(ramp(u,.3,2.2)));\n  thermo(310,745,level);thermo(770,745,level);\n  metal(310,1140,300,225);face(310,1260,.85,'smile');\n  wood(770,1140,300,225);face(770,1260,.85,'smile');\n  g.save();g.translate(540,790);\n  circle(0,0,88,'#fff');ring(0,0,88,'#52627c',11);\n  g.save();g.rotate(u*5);path('M0 0L0 -62','',INK,11);g.restore();\n  g.save();g.rotate(u*.6);path('M0 0L0 -42','','#e8667a',13);g.restore();\n  circle(0,0,11,INK);g.restore();\n  const s=back(ramp(u,1.8,2.4));\n  if(s>0){g.save();g.translate(540,1010);g.scale(s,s);\n   rr(-74,-48,148,36,18,'#ffd257','#a87415',7);rr(-74,18,148,36,18,'#ffd257','#a87415',7);g.restore()}\n },\n (u,p,t)=>{\n  const a=ramp(u,.3,1.4), b=ramp(u,.3,5)*.3;\n  metal(560,890,760,120);\n  g.save();g.globalAlpha*=.65;rr(188,906,744*a+1,88,24,'#ff8a3d');g.restore();\n  wood(560,1240,760,120);\n  g.save();g.globalAlpha*=.7;rr(188,1256,744*b+1,88,24,'#ff8a3d');g.restore();\n  [950,1300].forEach(y=>{const f=1+Math.sin(t*11+y)*.08;\n   dot(HOT,160,y,150,.9);g.save();g.translate(160,y+55);g.scale(f,f);\n   path('M0 -150C20 -100 65 -80 65 -35C65 5 35 20 0 20C-35 20 -65 5 -65 -35C-65 -70 -35 -80 -30 -110C-10 -95 -8 -80 -5 -70C10 -95 10 -120 0 -150Z','#ff7a30','#c8431a',7);\n   path('M0 -70C25 -40 35 -20 25 -2C12 15 -18 15 -28 -2C-35 -25 -10 -40 0 -70Z','#ffd257');g.restore()});\n  for(let i=0;i<6;i++){const q=(u*.95+i/6)%1;heat(230+q*680,950,19,span(q,0,1,.12))}\n  for(let i=0;i<3;i++){const q=(u*.13+i/3)%1;heat(230+q*260,1300,19,span(q,0,1,.15))}\n  const rx=lerp(260,840,out(ramp(u,.3,1.4)));\n  g.save();g.translate(rx,815+Math.sin(t*9)*6);\n  for(let i=0;i<3;i++)path(`M${-110-i*12} ${-32+i*32}L${-190-i*12} ${-32+i*32}`,'','#fff',10);\n  path('M-70 -45L20 -45Q85 -35 110 0Q85 35 20 45L-70 45Z','#f4f7fb','#52627c',7);\n  path('M-70 -45L-105 -72L-30 -45ZM-70 45L-105 72L-30 45Z','#e8667a','#a93b55',6);\n  circle(25,0,22,'#7fd0ff');ring(25,0,22,'#52627c',6);g.restore();\n  const sx=250+ramp(u,.3,6)*230;\n  g.save();g.translate(sx,1210);\n  path(`M-80 25Q0 10 55 22Q80 10 78 -25`,'','#ffd9a0',34);\n  circle(-22,-24,54,'#b0739c');ring(-22,-24,33,'#7d4a70',9);ring(-22,-24,13,'#7d4a70',8);\n  path('M70 -34L60 -76M84 -32L98 -72','','#ffd9a0',10);\n  circle(60,-80,10,INK);circle(98,-76,10,INK);g.restore();\n },\n (u,p,t)=>{\n  dot(COLD,540,1270,460,.55);\n  metal(540,1140,780,270);\n  const touch=out(ramp(u,0,.5)), cold=ramp(u,.6,2.2), sh=Math.sin(t*42)*5*cold;\n  hand(540+sh,lerp(1070,1152,touch),cold,1.05);\n  const on=ramp(u,.4,.8);\n  for(let i=0;i<22;i++){const q=(u*1.15+i/22)%1, sx=540+((i*47)%190)-95, side=i%2?1:-1;\n   let x,y;\n   if(q<.35){const k=q/.35;x=sx;y=lerp(990,1190,k)}\n   else{const k=out((q-.35)/.65);x=lerp(sx,540+side*(250+(i*29)%110),k);y=lerp(1190,1220+(i*53)%160,k)}\n   heat(x,y,18,on*(1-ramp(q,.8,1)))}\n  [-1,1].forEach(s=>{for(let k=0;k<3;k++){const q=(t*1.6+k/3)%1,x=540+s*(150+q*200);\n   path(`M${x} ${1065+k*8}l${s*30} 30l${-s*30} 30`,'','rgba(255,255,255,'+(on*(1-q))+')',11)}});\n  face(540,1310,.9,'cold');\n  for(let i=0;i<6;i++)flake(150+i*156,780+Math.sin(t*2+i*2)*45+(i%2)*120,28,t*.8+i);\n },\n (u,p,t)=>{\n  dot(WARMG,540,1000,380,.6);\n  wood(540,1140,780,270);\n  const touch=out(ramp(u,0,.5));\n  hand(540,lerp(1070,1152,touch),0,1.05);\n  const on=ramp(u,.4,.9);\n  for(let i=0;i<6;i++){const q=(u*.22+i/6)%1, x=540+((i*71)%200)-100;\n   heat(x+Math.sin(t*2+i)*8,lerp(1040,1220,q),18,on*span(q,0,1,.2))}\n  face(540,1310,.9,'smile');\n  [[220,900],[860,860],[820,1060]].forEach(([x,y],i)=>spark(x,y+Math.sin(t*3+i)*12,.9+Math.sin(t*4+i*2)*.2,ramp(u,.8+i*.2,1.2+i*.2)));\n },\n (u,p,t)=>{\n  rr(100,1375,880,70,35,'#f4f9ff','#b4c8e4',7);\n  [210,540,870].forEach(x=>{metal(x,1150,56,240);circle(x,1385,48,'#f4f9ff')});\n  metal(540,1085,880,88);\n  rr(130,1072,230,28,14,'#fff');rr(720,1074,200,26,13,'#fff');\n  const k=out(ramp(u,.1,.9)), y=lerp(880,1125,k)+(u>1?Math.sin(t*3)*4:0);\n  g.save();g.translate(540,y);\n  rr(-92,-355,184,170,30,'#5b6fb8','#38477f',8);\n  path('M-112 -180C-135 -40 -120 75 0 75C120 75 135 -40 112 -180Z','#e8505f','#992c42',10);\n  g.save();g.translate(-108,-55);g.rotate(.5);rr(-34,-35,68,130,34,'#e8505f','#992c42',9);g.restore();\n  path('M-58 30Q-55 62 -48 66M0 38L0 70M58 30Q55 62 48 66','','#992c42',8);\n  rr(-122,-220,244,66,28,'#fff3e6','#992c42',8);\n  face(10,-70,.8,'smile');g.restore();\n  [[260,900],[830,930],[760,760],[300,1260]].forEach(([x,yy],i)=>spark(x,yy+Math.sin(t*3+i)*12,1+Math.sin(t*5+i)*.2,ramp(u,1+i*.15,1.4+i*.15)));\n  for(let i=0;i<7;i++){const q=(t*.25+i/7)%1;g.save();g.globalAlpha*=span(q,0,1,.15);flake(130+(i*137)%820+Math.sin(t+i)*30,690+q*640,20,t+i);g.restore()}\n }\n];\nconst SFX=[[0,.3,'air',1],[0,1.2,'drop'],[1,1.9,'bell',84],[2,.3,'zap'],[2,1.4,'bell',91],[3,.5,'drop'],[3,.9,'air',1.4],[4,.6,'hum',1.5],[5,.9,'chop'],[5,1.3,'bell',91]];\n"
+}
