@@ -1,0 +1,61 @@
+{
+ "topic": "눈 결정은 왜 육각형일까요? ❄️",
+ "narration": [
+  "눈 결정은 왜 하필 육각형일까요?",
+  "물이 얼 때 분자들이 육각형으로 맞물려요.",
+  "작은 육각 얼음에 수증기가 달라붙어요.",
+  "튀어나온 모서리가 잘 자라 가지가 돼요.",
+  "온도와 습도에 따라 모양은 달라져요.",
+  "차게 식힌 검은 천에 눈을 받아 관찰해 보세요."
+ ],
+ "captions": [
+  [
+   "눈 결정은 왜",
+   "육각형일까요?"
+  ],
+  [
+   "물이 얼 때",
+   "육각형 구조로"
+  ],
+  [
+   "작은 얼음에",
+   "수증기가 착!"
+  ],
+  [
+   "튀어나온 모서리",
+   "가지로 쑥쑥"
+  ],
+  [
+   "온도와 습도 따라",
+   "달라지는 모양"
+  ],
+  [
+   "차가운 검은 천에",
+   "눈 받아 관찰"
+  ]
+ ],
+ "tags": [
+  "눈 결정",
+  "물 분자",
+  "수증기",
+  "여섯 가지",
+  "온도·습도",
+  "돋보기"
+ ],
+ "post_caption": "눈 결정이 여섯 방향으로 뻗는 비밀은 물 분자가 얼며 만드는 육각 구조에 있어요. 눈 오는 날, 돋보기로 직접 찾아보세요! ❄️",
+ "hashtags": [
+  "#생활과학",
+  "#눈결정",
+  "#겨울과학",
+  "#과학상식",
+  "#지식쇼츠"
+ ],
+ "sources": [
+  "https://www.buffalo.edu/ubnow/stories/2018/01/benedict-snowflakes.html",
+  "https://www.smithsonianmag.com/smart-news/snowflakes-may-have-different-designs-but-they-always-have-six-sides-172052136/",
+  "https://www.scientificamerican.com/article/why-do-snowflakes-crystal/",
+  "https://scied.ucar.edu/activity/catching-snowflakes",
+  "https://www.its.caltech.edu/~atomic/snowcrystals/watching/watching.htm"
+ ],
+ "code": "const BG=[[16,26,66],[104,146,204],[34,58,118]];\nconst FX='snow';\nconst ICE=glow([180,230,255],200);\nconst HEXA=(i)=>-Math.PI/2+i*TAU/6;\nfunction line(x1,y1,x2,y2,color,w){g.save();g.strokeStyle=color;g.lineWidth=w;g.lineCap='round';g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke();g.restore()}\nfunction hexagon(x,y,r,fill,stroke,lw,rot=0){if(r<=0)return;g.save();g.translate(x,y);g.rotate(rot);g.beginPath();\n for(let i=0;i<6;i++){const a=HEXA(i);i?g.lineTo(Math.cos(a)*r,Math.sin(a)*r):g.moveTo(Math.cos(a)*r,Math.sin(a)*r)}\n g.closePath();g.lineJoin='round';if(fill){g.fillStyle=fill;g.fill()}if(stroke){g.strokeStyle=stroke;g.lineWidth=lw;g.stroke()}g.restore()}\nfunction face(x,y,s,happy=1){g.save();g.translate(x,y);g.scale(s,s);\n [-30,30].forEach(k=>{circle(k,-6,11,'#1d2b55');circle(k+4,-10,4,'#fff')});\n circle(-52,16,12,'#ff9fb5',.75);circle(52,16,12,'#ff9fb5',.75);\n if(happy)path('M-18 14Q0 34 18 14','','#1d2b55',7);else circle(0,22,10,'#1d2b55');g.restore()}\nfunction crystal(x,y,R,k,rot=0,w=1){if(R<=0)return;g.save();g.translate(x,y);g.rotate(rot);\n [['#5fb4ee',30],['#f2fbff',17]].forEach(([c,lw])=>{for(let i=0;i<6;i++){const a=HEXA(i),ca=Math.cos(a),sa=Math.sin(a);\n  line(0,0,ca*R,sa*R,c,lw*w);\n  [[.45,.34],[.72,.23]].forEach(([d,l])=>{const bx=ca*R*d,by=sa*R*d,L=R*l*k;if(L>1)[-1,1].forEach(s=>{const b=a+s*TAU/6;line(bx,by,bx+Math.cos(b)*L,by+Math.sin(b)*L,c,lw*w*.8)})})}});\n hexagon(0,0,R*.25,'#d9f3ff','#5fb4ee',8*w);g.restore()}\nfunction mol(x,y,s,a){g.save();g.translate(x,y);g.scale(s,s);\n [-1,1].forEach(k=>{const b=a+k*.91;line(0,0,Math.cos(b)*58,Math.sin(b)*58,'#dff3ff',12);circle(Math.cos(b)*62,Math.sin(b)*62,25,'#fff')});\n circle(0,0,48,'#4aa8f0');circle(-16,-22,10,'#bfe6ff');face(0,4,.55);g.restore()}\nfunction vapor(x,y,s,a=1){if(a<=0)return;g.save();g.globalAlpha*=a;g.translate(x,y);g.scale(s,s);\n dot(ICE,0,0,70,.6);circle(0,0,36,'#a9dcff');circle(-12,-15,9,'#fff');face(0,4,.45);g.restore()}\nfunction spark(x,y,q){if(q<=0||q>=1)return;for(let i=0;i<6;i++){const a=i*TAU/6+.3;line(x+Math.cos(a)*(18+q*35),y+Math.sin(a)*(18+q*35),x+Math.cos(a)*(34+q*55),y+Math.sin(a)*(34+q*55),`rgba(255,240,150,${1-q})`,9)}}\n\nconst MOLS=Array.from({length:12},(_,i)=>{const a=HEXA(i%6),r=i<6?165:325;\n return{x:540+Math.cos(a)*r,y:1070+Math.sin(a)*r,sx:170+rnd()*740,sy:720+rnd()*680,a,ph:rnd()*6}});\nconst FALL=Array.from({length:14},(_,i)=>({x:190+(i%5)*170+rnd()*60,y:930+((i/5)|0)*170+rnd()*60,d:rnd()*1.4,r:24+rnd()*18,ph:rnd()*6}));\n\nconst SCENES=[\n (u,p,t)=>{const s=out(ramp(u,0,.8)),bob=Math.sin(t*2)*10;\n  dot(ICE,540,1070+bob,430,.55);\n  hexagon(540,1070+bob,350+Math.sin(t*3)*9,'','rgba(255,235,140,'+ramp(u,.9,1.4)+')',10);\n  crystal(540,1070+bob,290*s,ramp(u,.3,1.2),Math.sin(t*.8)*.08);\n  hexagon(540,1070+bob,105*s,'#e8f8ff','#5fb4ee',9);face(540,1070+bob,1.15*s,0);\n  for(let i=0;i<6;i++){const q=back(ramp(u,1.1+i*.2,1.4+i*.2)),a=HEXA(i);if(q>0)circle(540+Math.cos(a)*350,1070+bob+Math.sin(a)*350,28*q,'#ffe27a')}\n  label('?',890,760+Math.sin(t*4)*14,130,'#ffe27a')},\n (u,p,t)=>{const m=io(ramp(u,.5,2.0));\n  circle(540,1070,405,'rgba(14,30,80,.45)');\n  const pos=MOLS.map(o=>({x:lerp(o.sx+Math.sin(t*2.4+o.ph)*35,o.x+Math.sin(t*3+o.ph)*4,m),y:lerp(o.sy+Math.cos(t*2+o.ph)*35,o.y+Math.cos(t*3+o.ph)*4,m),a:lerp(o.ph+t*1.5,o.a,m)}));\n  const b=ramp(u,1.8,2.4);\n  if(b>0){g.save();g.globalAlpha*=b;hexagon(540,1070,165,'rgba(170,225,255,.35)','#ffe27a',14);\n   for(let i=0;i<6;i++)line(pos[i].x,pos[i].y,pos[i+6].x,pos[i+6].y,'#ffe27a',12);g.restore()}\n  pos.forEach(o=>mol(o.x,o.y,.9,o.a));\n  spark(540,1070,ramp(u,2.0,2.6))},\n (u,p,t)=>{const R=145+io(p)*75;\n  dot(ICE,540,1070,390,.55);hexagon(540,1070,R,'#dcf4ff','#5fb4ee',13);hexagon(540,1070,R*.66,'','rgba(95,180,238,.6)',7);\n  face(540,1070,1.35);\n  for(let i=0;i<12;i++){const a=i*TAU/12+.26,q=(u*.65+i*.37)%1,m=io(cl(q/.8,0,1)),d=lerp(430,R+5,m),\n    x=540+Math.cos(a)*d+Math.sin(q*9+i)*25*(1-m),y=1070+Math.sin(a)*d*.9;\n   vapor(x,y,1-ramp(q,.8,.95)*.8,ramp(q,0,.15)*(1-ramp(q,.85,.95)));\n   spark(x,y,ramp(q,.8,1))}},\n (u,p,t)=>{const k=io(ramp(u,.2,2.8)),R=lerp(150,335,k);\n  dot(ICE,540,1070,420,.5);\n  crystal(540,1070,R,ramp(u,1.2,3.2));\n  hexagon(540,1070,145,'#dcf4ff','#5fb4ee',11);face(540,1070,1.15);\n  for(let i=0;i<6;i++){const a=HEXA(i),tx=540+Math.cos(a)*R,ty=1070+Math.sin(a)*R;\n   ring(tx,ty,30+Math.sin(t*6)*6,'#ffe27a',8,.9);\n   for(let j=0;j<3;j++){const q=(t*.8+j/3+i*.13)%1,d=(1-q)*130,b=a+(j-1)*.6;\n    circle(tx+Math.cos(b)*d,ty+Math.sin(b)*d,15,'#a9dcff',span(q,0,1,.25))}}},\n (u,p,t)=>{const n=Math.floor(u/.9)%3,q=back(cl((u%.9)/.3,0,1));\n  const shape=(i,x,y,s)=>{g.save();g.translate(x,y);g.scale(s,s);\n   if(i===0){hexagon(0,0,200,'#dcf4ff','#5fb4ee',14);hexagon(0,0,120,'','#5fb4ee',9);for(let j=0;j<6;j++)line(0,0,Math.cos(HEXA(j))*190,Math.sin(HEXA(j))*190,'#5fb4ee',8)}\n   else if(i===1)crystal(0,0,220,1);\n   else{g.rotate(.5);rr(-65,-210,130,420,14,'#dcf4ff','#5fb4ee',12);line(-22,-200,-22,200,'#8fcdf5',8);line(28,-200,28,200,'#8fcdf5',8);hexagon(0,-210,66,'#f5fcff','#5fb4ee',10,TAU/12)}\n   g.restore()};\n  dot(ICE,540,980,330,.5);shape(n,540,975,lerp(.7,1,q));\n  [330,540,750].forEach((x,i)=>{circle(x,1360,90,i===n?'rgba(255,226,122,.45)':'rgba(14,30,80,.45)');ring(x,1360,90,i===n?'#ffe27a':'#a9dcff',i===n?10:4,1);shape(i,x,1360,.3)});\n  const temp=[.75,.45,.2][n]+Math.sin(t*5)*.03;\n  rr(135,770,60,350,30,'#fff','#31457e',8);circle(165,1130,55,'#ff6b6b');rr(150,1100-temp*300,30,temp*300+20,15,'#ff6b6b');\n  const hum=[.35,.85,.6][n]+Math.sin(t*4)*.03,drop='M900 780C930 860 985 940 985 1030C985 1085 947 1130 900 1130C853 1130 815 1085 815 1030C815 940 870 860 900 780Z';\n  path(drop,'#fff');g.save();g.beginPath();g.rect(810,1135-hum*360,180,hum*360);g.clip();path(drop,'#55b4f5');g.restore();path(drop,'','#31457e',8)},\n (u,p,t)=>{rr(125,840,830,600,50,'#14151f','#4a4d66',10);\n  path('M170 900Q400 870 600 905M200 1390Q500 1350 900 1395','','rgba(255,255,255,.12)',8);\n  FALL.forEach(f=>{const q=io(ramp(u,f.d*.6,f.d*.6+1.1)),x=f.x+Math.sin(t*3+f.ph)*30*(1-q),y=lerp(670,f.y,q);\n   crystal(x,y,f.r,1,f.ph+(1-q)*t*2,.25)});\n  const m=out(ramp(u,.8,1.8)),x=lerp(880,510,m)+Math.sin(t*1.3)*35*m,y=lerp(1350,1090,m)+Math.cos(t*1.7)*20*m;\n  line(x+150,y+150,x+310,y+310,'#6b4330',62);line(x+150,y+150,x+195,y+195,'#d8b25a',70);\n  g.save();g.beginPath();g.arc(x,y,215,0,TAU);g.clip();circle(x,y,215,'#1b2040');dot(ICE,x,y,230,.4);\n  crystal(x,y,180,1,t*.25,.8);g.restore();\n  ring(x,y,215,'#d8b25a',26,1);ring(x,y,196,'rgba(255,255,255,.35)',7,1);\n  path(`M${x-160} ${y-60}Q${x-130} ${y-150} ${x-40} ${y-175}`,'','rgba(255,255,255,.75)',15)}\n];\nconst SFX=[[0,.1,'air',1.2],[0,1.2,'bell',84],[0,2.2,'bell',91],[1,.5,'hum',1.5],[1,2.0,'bell',88],[2,.5,'drop'],[2,1.2,'drop'],[2,2.0,'drop'],[3,.3,'air',1.8],[3,2.4,'bell',93],[4,.05,'zap'],[4,.9,'zap'],[4,1.8,'zap'],[5,.2,'air',1.5],[5,1.7,'bell',91]];\n"
+}
