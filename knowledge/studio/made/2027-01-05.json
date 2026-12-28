@@ -1,0 +1,60 @@
+{
+ "topic": "호수는 왜 위에서부터 얼까요?",
+ "narration": [
+  "꽁꽁 언 호수, 왜 위부터 얼었을까요?",
+  "가을부터 식은 물은 무거워져 가라앉아요.",
+  "그런데 물은 약 4도에서 가장 무거워요.",
+  "그보다 차가워지면 가벼워져 위에 남아요.",
+  "이 물이 0도쯤 되면 위부터 얼어요.",
+  "얼었어도 통제된 얼음판엔 가지 마세요."
+ ],
+ "captions": [
+  [
+   "꽁꽁 언 호수",
+   "왜 위부터 얼까?"
+  ],
+  [
+   "식은 물은",
+   "아래로 내려가요"
+  ],
+  [
+   "약 4도의 물이",
+   "가장 무거워요"
+  ],
+  [
+   "더 차가워지면",
+   "위에 남아요"
+  ],
+  [
+   "0도쯤 되면",
+   "위부터 얼어요"
+  ],
+  [
+   "통제된 얼음판",
+   "가지 마세요"
+  ]
+ ],
+ "tags": [
+  "겨울 호수",
+  "가라앉기",
+  "4도",
+  "위에 남기",
+  "결빙",
+  "안전 주의"
+ ],
+ "post_caption": "호수가 위부터 어는 비밀은 물이 약 4도에서 가장 무겁기 때문이에요. 얼음 두께는 곳마다 다를 수 있으니 통제된 곳은 들어가지 마세요! 🧊",
+ "hashtags": [
+  "#생활과학",
+  "#겨울",
+  "#호수",
+  "#과학상식",
+  "#얼음"
+ ],
+ "sources": [
+  "https://see.leeds.ac.uk/enviroweb/hydrosphere/2_properties_of_water/waterp3.php",
+  "https://www.gi.alaska.edu/alaska-science-forum/surprises-ice",
+  "https://courses.ems.psu.edu/earth111/node/842",
+  "https://www.korea.kr/news/policyNewsView.do?newsId=148940222"
+ ],
+ "code": "const BG=[[16,28,66],[92,142,194],[196,224,242]];\nconst FX='snow';\nconst WARMC=['#ffb873','#d9783a'], COOLC=['#86cbff','#3f8fd0'], DEEPC=['#4f83e6','#2a4fa8'], COLDC=['#d4f3ff','#78bbdf'];\nfunction drop(x,y,s,c,mood,a=1){if(a<=0||s<=0)return;g.save();g.globalAlpha*=a;g.translate(x,y);g.scale(s,s);\n path('M0 -66C20 -34 50 -12 50 18C50 46 28 66 0 66C-28 66 -50 46 -50 18C-50 -12 -20 -34 0 -66Z',c[0],c[1],6);\n circle(-17,12,7,'#17233f');circle(17,12,7,'#17233f');circle(-30,28,8,'#ff8fa8',.55);circle(30,28,8,'#ff8fa8',.55);\n if(mood>0)path('M-12 30Q0 44 12 30','','#17233f',5);\n else if(mood<0)path('M-12 40Q0 28 12 40','','#17233f',5);\n else circle(0,35,7,'#17233f');\n circle(-20,-12,9,'#ffffff',.7);g.restore()}\nfunction water(){const gr=g.createLinearGradient(0,900,0,1440);gr.addColorStop(0,'#8fd2f2');gr.addColorStop(1,'#245a9e');\n rr(100,900,880,540,44,gr,'#dff4ff',7);\n path('M112 1390Q250 1350 390 1388T680 1385T968 1372L968 1400Q968 1434 934 1434L146 1434Q112 1434 112 1400Z','#b99a74','#8a6d4e',5)}\nfunction ice(h,a=1){if(h<=0)return;g.save();g.globalAlpha*=a;rr(100,884,880,h,Math.min(22,h/2),'#edf9ff','#8cc4e8',7);\n if(h>35){[180,390,640,830].forEach(x=>path(`M${x} ${896}l55 0M${x+15} ${884+h*.65}l34 0`,'','#b5dcf4',7))}g.restore()}\nfunction fish(x,y,s,dir,t){g.save();g.translate(x,y);g.scale(s*dir,s);const w=Math.sin(t*8)*14;\n path(`M-55 0L-105 ${-38+w}L-105 ${38+w}Z`,'#ff9b54','#c8622a',6);\n path('M-65 0C-35 -55 45 -55 75 0C45 55 -35 55 -65 0Z','#ffb45e','#c8622a',6);\n circle(38,-10,12,'#fff');circle(41,-10,7,'#17233f');path('M50 16Q60 22 68 12','','#8a3d1a',5);g.restore()}\nfunction tree(x,y,s){g.save();g.translate(x,y);g.scale(s,s);rr(-12,-30,24,50,6,'#6b4a35');\n path('M0 -200L60 -110L30 -110L85 -25L-85 -25L-30 -110L-60 -110Z','#2f6d62','#1d4a45',6);\n path('M0 -200L40 -140Q20 -125 0 -142Q-20 -125 -40 -140Z','#fff');g.restore()}\nfunction thermo(x,y,v,txt){g.save();g.translate(x,y);\n rr(-22,-130,44,190,22,'#ffffff','#2b3d66',6);circle(0,70,36,'#ffffff');ring(0,70,36,'#2b3d66',6);\n const c=v>.5?'#ff7a5c':'#3f8fe8';rr(-9,60-160*v-10,18,160*v+10,9,c);circle(0,70,24,c);g.restore();\n if(txt){rr(x-72,y+118,144,66,30,'#ffffff','#2b3d66',5);label(txt,x,y+152,44,'#1c2b55')}}\nfunction arrow(x,y,len,c,a=1){g.save();g.globalAlpha*=a;g.translate(x,y);const d=Math.sign(len),l=Math.abs(len);g.scale(1,d);\n path(`M-17 0L17 0L17 ${l-38}L42 ${l-38}L0 ${l}L-42 ${l-38}L-17 ${l-38}Z`,c,'#ffffff',6);g.restore()}\nfunction leaf(x,y,r,s){g.save();g.translate(x,y);g.rotate(r);g.scale(s,s);\n path('M-40 0Q0 -38 40 0Q0 38 -40 0Z','#f08a3c','#b4541f',5);path('M-52 0L30 0','','#b4541f',5);g.restore()}\nfunction pan(x,y){path(`M${x} ${y-190}L${x-105} ${y}M${x} ${y-190}L${x+105} ${y}`,'','#e8eefc',7);\n path(`M${x-125} ${y}L${x+125} ${y}Q${x+90} ${y+55} ${x} ${y+55}Q${x-90} ${y+55} ${x-125} ${y}Z`,'#ffd36e','#b98a2a',7)}\nfunction penguin(x,y,s,t){g.save();g.translate(x,y);g.scale(s,s);g.rotate(Math.sin(t*5)*.07);\n path('M0 -130C75 -130 90 -40 85 40C80 110 45 125 0 125C-45 125 -80 110 -85 40C-90 -40 -75 -130 0 -130Z','#27355c','#141d38',7);\n path('M0 -80C35 -112 68 -70 50 -35C78 30 55 108 0 108C-55 108 -78 30 -50 -35C-68 -70 -35 -112 0 -80Z','#fff');\n circle(-24,-58,9,'#17233f');circle(24,-58,9,'#17233f');path('M-20 -35L20 -35L0 -12Z','#ffad33','#c97a12',4);\n rr(-70,-8,140,30,15,'#ff6b6b');rr(30,5,30,70,14,'#ff6b6b');\n path('M-45 122L-12 122M12 122L45 122','','#ffad33',18);g.restore()}\nconst SCENES=[\n (u,p,t)=>{tree(185,892,1);tree(300,894,.7);tree(860,892,.9);water();ice(92);\n  fish(540+Math.sin(t*.9)*240,1190+Math.sin(t*2)*18,1.1,Math.cos(t*.9)>0?1:-1,t);\n  fish(420+Math.sin(t*.7+2)*190,1310,.65,Math.cos(t*.7+2)>0?1:-1,t);\n  const k=back(ramp(u,.4,1));if(k>0){g.save();g.translate(575,745+Math.sin(t*3)*10);g.scale(k,k);circle(0,0,80,'#ffe27a');ring(0,0,80,'#ffffff',9);label('?',0,4,110,'#1c2b55');g.restore()}\n  arrow(540,1030+Math.sin(t*5)*14,-90,'#ffd35c',ramp(u,.8,1.3));\n  for(let i=0;i<5;i++)dot(SOFT,170+i*180,910+(i%2)*30,26,(.5+.5*Math.sin(t*3+i*2))*.8)},\n (u,p,t)=>{water();\n  for(let i=0;i<6;i++){const q=(t*.18+i/6)%1;leaf(140+i*150+Math.sin(t*2+i)*40,lerp(680,890,q),Math.sin(t*2+i)*.8,.8)}\n  for(let i=0;i<3;i++){const x=130+((t*220+i*310)%700);path(`M${x} ${740+i*45}q45 -22 90 0t90 0`,'','rgba(255,255,255,.75)',9)}\n  for(let i=0;i<4;i++){const q=(u*.3+i/4)%1;const x=230+i*130;\n   drop(x+Math.sin(t*3+i)*10,lerp(960,1300,io(q)),.85,q<.12?WARMC:COOLC,1,span(q,0,1,.12))}\n  [295,555].forEach((x,i)=>arrow(x,1040+((t*90+i*60)%120),100,'#3f7fe0',.75));\n  for(let i=0;i<2;i++){const q=(u*.3+i*.5+.2)%1;drop(770+i*110,lerp(1300,960,io(q)),.7,WARMC,0,span(q,0,1,.15))}\n  arrow(825,1190-((t*80)%90),-100,'#ff9a5c',.7);\n  thermo(890,735,lerp(.85,.45,io(p)))},\n (u,p,t)=>{const k=back(ramp(u,.1,.7));g.save();g.translate(540,720);g.scale(k,k);rr(-135,-55,270,115,55,'#ffe27a','#ffffff',8);label('4°C',0,5,76,'#1c2b55');g.restore();\n  const tilt=out(ramp(u,.5,1.3))*.17+Math.sin(t*3)*.008;const second=p>.55;\n  path('M515 900L565 900L590 1390L490 1390Z','#aab9dc','#5d6f9c',7);rr(380,1380,320,55,24,'#aab9dc','#5d6f9c',7);\n  const lx=540-270*Math.cos(tilt),ly=900+270*Math.sin(tilt),rx=540+270*Math.cos(tilt),ry=900-270*Math.sin(tilt);\n  path(`M${lx} ${ly}L${rx} ${ry}`,'','#e8eefc',24);circle(540,900,30,'#ffd36e');\n  pan(lx,ly+190);pan(rx,ry+190);\n  drop(lx,ly+112,1.18,DEEPC,1);\n  drop(rx,ry+120+Math.sin(t*6)*5,1.18,second?COLDC:WARMC,0);\n  label('4°C',lx,ly+295,54,'#14234d');label(second?'1°C':'10°C',rx,ry+295,54,'#14234d');\n  arrow(lx,ly-150+Math.sin(t*6)*12,100,'#3f6fe0',ramp(u,1,1.4));\n  for(let i=0;i<5;i++){const a=t*1.5+i*TAU/5;dot(SOFT,lx+Math.cos(a)*120,ly+110+Math.sin(a)*90,22,.8*ramp(u,1,1.5))}},\n (u,p,t)=>{water();\n  for(let i=0;i<4;i++)drop(210+i*165,1310+Math.sin(t*2+i)*7,.82,DEEPC,1);\n  for(let i=0;i<4;i++){const q=io(ramp(u,.2+i*.25,1.6+i*.25));const x=260+i*155+Math.sin(t*2.5+i)*12,y=lerp(1180,975,q)+Math.sin(t*3+i)*7;\n   drop(x,y,.82,COLDC,1);}\n  arrow(155,1190-((t*70)%80),-120,'#7fd0ff',.9);\n  thermo(350,735,.22,'');rr(410,710,160,70,32,'#fff','#2b3d66',5);label('1°C',490,746,48,'#1c2b55');\n  path('M490 790Q500 850 470 900','','#ffffff',7);\n  rr(720,1160,160,70,32,'#fff','#2b3d66',5);label('4°C',800,1196,48,'#1c2b55');\n  fish(880,1090+Math.sin(t*2)*12,.55,-1,t)},\n (u,p,t)=>{water();const h=lerp(8,125,io(ramp(p,.05,.9)));\n  for(let i=0;i<5;i++)drop(200+i*170,884+h+55+Math.sin(t*3+i)*5,.55,COLDC,1,1-ramp(p,.75,.95));\n  ice(h);\n  fish(500+Math.sin(t*.9)*220,1250+Math.sin(t*2)*14,1,Math.cos(t*.9)>0?1:-1,t);\n  for(let i=0;i<9;i++){const x=140+i*100;g.save();g.translate(x,884+((i%2)*14)+10);g.rotate(t*.6+i);const s=back(ramp(u,.3+i*.15,.8+i*.15));g.scale(s,s);\n   path('M-24 0L24 0M-12 -21L12 21M12 -21L-12 21','','#4f9fd6',6);g.restore()}\n  thermo(230,715,.12,'');rr(300,695,170,76,34,'#fff','#2b3d66',5);label('0°C',385,734,52,'#1c2b55');\n  arrow(760,720+Math.sin(t*5)*14,130,'#7fd0ff');\n  rr(720,1320,160,66,30,'#fff','#2b3d66',5);label('4°C',800,1354,44,'#1c2b55')},\n (u,p,t)=>{water();ice(60);\n  path('M100 960Q240 900 370 935L420 1010L400 1434L146 1434Q100 1434 100 1390Z','#f4faff','#a9cbe4',7);\n  const c=ramp(u,.5,1.5);g.save();g.globalAlpha*=c;path('M660 888L690 915L665 930L720 944M690 915L745 900L790 925L850 888M745 900L750 886','','#24527f',8);g.restore();\n  penguin(245,830,1,t);\n  [430,930].forEach(x=>rr(x-13,790,26,150,10,'#e8eef8','#53658f',5));\n  path('M443 815Q685 870 917 815','','#ff5d5d',18);path('M443 815Q685 870 917 815','','#ffe27a',5);\n  const k=back(ramp(u,.2,.8))*(1+Math.sin(t*6)*.04);g.save();g.translate(685,1160);g.scale(k,k);\n  path('M0 -155L165 130L-165 130Z','#ffd83d','#c4372f',22);rr(-18,-65,36,115,18,'#1c2b55');circle(0,88,22,'#1c2b55');g.restore();\n  const b=.5+.5*Math.sin(t*7);circle(510,740,28,'#ff5d5d',.5+b*.5);circle(860,740,28,'#ff5d5d',1-b*.5);\n  fish(720+Math.sin(t)*140,1360,.6,Math.cos(t)>0?1:-1,t)}];\nconst SFX=[[0,.4,'bell',84],[0,1.1,'air',1.2],[1,.2,'air',1.8],[1,1.2,'drop'],[2,.3,'bell',88],[2,.9,'boom'],[3,.5,'drop'],[3,1.3,'drop'],[4,.5,'bell',91],[4,1.4,'bell',96],[5,.7,'chop'],[5,1.2,'zap']];\n"
+}
