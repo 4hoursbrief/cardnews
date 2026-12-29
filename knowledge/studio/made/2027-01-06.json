@@ -1,0 +1,60 @@
+{
+ "topic": "지구는 1월에 태양과 가장 가까운데 왜 추울까요?",
+ "narration": [
+  "지구는 1월에 태양과 가장 가까운데 왜 추울까요?",
+  "거리 차이는 약 3%라 계절을 좌우하진 못해요.",
+  "진짜 이유는 약 23.5도 기울어진 자전축이에요.",
+  "1월의 북반구는 태양 반대쪽으로 기울어 있어요.",
+  "그래서 햇빛은 비스듬히 들고 낮도 짧아져요.",
+  "맑은 날 낮엔 남쪽 창 커튼을 열어 햇볕을 들이세요."
+ ],
+ "captions": [
+  [
+   "태양과 가까운",
+   "1월, 왜 추울까"
+  ],
+  [
+   "거리 차이는",
+   "겨우 3% 정도"
+  ],
+  [
+   "진짜 이유는",
+   "기울어진 자전축"
+  ],
+  [
+   "1월의 북반구",
+   "태양 반대쪽으로"
+  ],
+  [
+   "비스듬한 햇빛",
+   "짧아진 낮"
+  ],
+  [
+   "맑은 날 낮엔",
+   "남쪽 창 커튼 열기"
+  ]
+ ],
+ "tags": [
+  "근일점",
+  "거리 3%",
+  "23.5도",
+  "북반구",
+  "낮은 해",
+  "햇볕 활용"
+ ],
+ "post_caption": "1월 초는 지구가 태양에 가장 가까워지는 때예요. 그런데도 추운 건 거리보다 기울어진 자전축의 영향이 훨씬 크기 때문이에요. ☀️",
+ "hashtags": [
+  "#생활과학",
+  "#과학상식",
+  "#겨울",
+  "#근일점",
+  "#지구과학"
+ ],
+ "sources": [
+  "https://aa.usno.navy.mil/faq/seasons_orbit",
+  "https://spaceplace.nasa.gov/seasons/en",
+  "https://earthsky.org/astronomy-essentials/earth-comes-closest-to-sun-every-year-in-early-january/",
+  "https://www.scientificamerican.com/article/earths-aphelion-isnt-the-reason-for-the-seasons/"
+ ],
+ "code": "const BG=[[18,28,66],[104,142,196],[232,214,206]];\nconst FX='snow';\nconst SUNG=glow([255,190,70],200);\nconst WARMG=glow([255,225,130],200);\n\nfunction sun(x,y,r,t){\n dot(SUNG,x,y,r*2.1+Math.sin(t*3)*8,.8);\n g.save();g.translate(x,y);g.rotate(t*.3);\n for(let i=0;i<12;i++){g.rotate(TAU/12);const l=r*(1.34+.08*Math.sin(t*4+i*2));path(`M${r*1.14} 0L${l} 0`,'','#ffcb45',r*.11)}\n g.restore();\n circle(x,y,r,'#ffc93c');circle(x,y,r*.82,'#ffdc62');\n circle(x-r*.3,y-r*.08,r*.09,'#6b3d10');circle(x+r*.3,y-r*.08,r*.09,'#6b3d10');\n path(`M${x-r*.22} ${y+r*.22}Q${x} ${y+r*.45} ${x+r*.22} ${y+r*.22}`,'','#6b3d10',r*.07);\n}\n// tilt: 양수면 북극이 오른쪽, 음수면 왼쪽으로 기운다\nfunction earth(x,y,r,tilt,toSun,t,north){\n g.save();g.translate(x,y);\n g.save();g.rotate(tilt);path(`M0 ${-r*1.4}L0 ${r*1.4}`,'','#fff3c4',Math.max(6,r*.045));circle(0,-r*1.4,Math.max(8,r*.065),'#ff6b6b');g.restore();\n g.save();g.beginPath();g.arc(0,0,r,0,TAU);g.clip();\n circle(0,0,r,'#4aa8ee');\n g.save();g.rotate(tilt);\n for(let i=0;i<4;i++){const q=((t*.09+i*.25)%1),lx=(q*4-2)*r,ly=[-.45,.25,-.15,.5][i]*r;\n  circle(lx,ly,r*.27,'#72cc6a');circle(lx+r*.22,ly+r*.12,r*.19,'#72cc6a');circle(lx-r*.15,ly+r*.2,r*.15,'#72cc6a')}\n circle(0,-r*1.08,r*.34,'#fff');circle(0,r*1.08,r*.3,'#fff');\n if(north>0){g.save();g.globalAlpha*=north;g.fillStyle='rgba(255,110,120,.5)';g.fillRect(-r,-r,r*2,r);g.restore()}\n path(`M${-r} 0L${r} 0`,'','rgba(255,255,255,.85)',5);\n g.restore();\n if(toSun!==null){g.beginPath();g.arc(0,0,r*1.02,toSun+Math.PI/2,toSun+Math.PI*1.5);g.closePath();g.fillStyle='rgba(10,16,56,.5)';g.fill()}\n g.restore();\n ring(0,0,r,'#1f5f99',Math.max(5,r*.035));\n g.restore();\n}\nfunction face(x,y,s){\n g.save();g.translate(x,y);g.scale(s,s);\n path('M-48 -16L-22 -4L-48 8M48 -16L22 -4L48 8','','#14233f',9);\n path('M-30 40Q-15 24 0 40Q15 56 30 40','','#14233f',8);\n circle(-62,28,15,'#ff9aa8',.85);circle(62,28,15,'#ff9aa8',.85);\n g.restore();\n}\nfunction scarf(x,y,r,t){\n g.save();g.translate(x,y);\n path(`M${-r*.9} ${r*.45}Q0 ${r*.9} ${r*.9} ${r*.45}L${r*.82} ${r*.7}Q0 ${r*1.18} ${-r*.82} ${r*.7}Z`,'#e8505b','#a82c38',6);\n const w=Math.sin(t*6)*r*.08;\n path(`M${r*.35} ${r*.82}L${r*.55+w} ${r*1.45}L${r*.85+w} ${r*1.35}L${r*.65} ${r*.75}Z`,'#e8505b','#a82c38',6);\n g.restore();\n}\nfunction thermo(x,y,level){\n rr(x-32,y-170,64,250,32,'#fff','#47618f',8);circle(x,y+90,54,'#fff');ring(x,y+90,54,'#47618f',8);\n circle(x,y+90,38,'#4a90e8');rr(x-14,y+80-210*level,28,210*level+10,12,'#4a90e8');\n for(let i=0;i<5;i++)path(`M${x+34} ${y-130+i*40}L${x+54} ${y-130+i*40}`,'','#47618f',6);\n}\n\nconst SCENES=[\n (u,p,t)=>{\n  g.save();g.setLineDash([18,18]);g.lineDashOffset=-t*40;g.beginPath();g.ellipse(550,1040,330,270,0,0,TAU);g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=7;g.stroke();g.restore();\n  sun(470,1040,100,t);\n  const a=lerp(TAU*.22,TAU*.5,io(ramp(u,0,1.6)));\n  const x=550+Math.cos(a)*330,y=1040+Math.sin(a)*270,sh=Math.sin(t*34)*5*ramp(u,1.4,1.8);\n  // 태양이 오른쪽에 있으므로 북극은 왼쪽(태양 반대쪽)\n  earth(x+sh,y,105,-.41,Math.atan2(1040-y,470-x),t,0);face(x+sh,y,.85);scarf(x+sh,y,105,t);\n  const k=back(ramp(u,1.6,2.2));\n  if(k>0){g.save();g.translate(850,830);g.scale(k,k);g.rotate(Math.sin(t*3)*.12);label('?',0,0,170,'#fff');g.restore();\n   g.save();g.globalAlpha*=ramp(u,1.6,2);thermo(850,1260,.22+Math.sin(t*5)*.02);g.restore()}\n },\n (u,p,t)=>{\n  const a=out(ramp(u,.2,1.2)),b=out(ramp(u,.7,1.7));\n  sun(215,1060,105,t);\n  [[890,a,600,'1월','#7fd0ff'],[1270,b,620,'7월','#ffb15c']].forEach(([y,k,len,name,c],i)=>{\n   const x0=220,yy=i?1250:870,x1=x0+len*k;\n   path(`M${x0} ${i?1170:950}L${x0} ${yy}L${x1} ${yy}`,'',c,16);\n   // 태양 기준: 1월은 북극이 반대쪽, 7월은 태양 쪽\n   earth(x1,yy,62,i?-.41:.41,Math.PI,t+i,0);\n   label(name,520,yy+(i?85:-75),58,'#fff');\n  });\n  const q=ramp(u,1.7,2.2);\n  if(q>0){g.save();g.globalAlpha*=q;\n   path('M820 940L820 1180M840 940L840 1180','','rgba(255,255,255,.8)',4);\n   ring(830,1060,70+Math.sin(t*6)*7,'#ff6b6b',10);\n   const k=back(q);g.translate(640,1060);g.scale(k,k);rr(-110,-60,220,120,60,'#fff','#ff6b6b',8);label('3%',0,4,76,'#d9363e');g.restore()}\n },\n (u,p,t)=>{\n  const tilt=.41*back(ramp(u,.4,1.6));\n  g.save();g.setLineDash([20,18]);path('M540 690L540 1450','','rgba(255,255,255,.9)',8);g.restore();\n  earth(540,1090,260,tilt,null,t*1.6,0);\n  if(tilt>.01){g.beginPath();g.arc(540,1090,335,-Math.PI/2,-Math.PI/2+tilt);g.strokeStyle='#ffe066';g.lineWidth=18;g.stroke()}\n  const k=back(ramp(u,1.3,1.9));\n  if(k>0){g.save();g.translate(800,740);g.scale(k*(1+Math.sin(t*4)*.04),k*(1+Math.sin(t*4)*.04));rr(-140,-60,280,120,60,'#ffe066','#b98a12',7);label('23.5°',0,4,70,'#3a2a05');g.restore()}\n  g.save();g.translate(540,1090);g.rotate(t*.9);path('M300 0A300 300 0 0 1 212 212','','rgba(255,255,255,.7)',10);path('M212 212L252 205M212 212L218 170','','rgba(255,255,255,.7)',10);g.restore();\n },\n (u,p,t)=>{\n  sun(210,1090,115,t);\n  for(let i=0;i<4;i++){const y=960+i*88;g.save();g.setLineDash([34,26]);g.lineDashOffset=-t*110;path(`M360 ${y}L510 ${y}`,'','#ffe27a',11);g.restore();path(`M505 ${y-18}L532 ${y}L505 ${y+18}`,'','#ffe27a',10)}\n  const tilt=.41*io(ramp(u,.1,1.1));\n  earth(740,1100,200,tilt,Math.PI,t,ramp(u,.8,1.3)*(.7+.3*Math.sin(t*5)));\n  const q=ramp(u,1.2,1.8);\n  if(q>0){g.save();g.globalAlpha*=q;const d=Math.sin(t*5)*10;\n   path(`M725 800Q830 ${750} ${900+d} 820`,'','#ff6b6b',16);path(`M${862+d} 820L${906+d} 824L${898+d} 780`,'','#ff6b6b',16);\n   label('북',690,940,60,'#fff');label('1월',740,1400,58,'#fff');g.restore()}\n },\n (u,p,t)=>{\n  rr(110,670,860,600,50,'#a9d4f5','#fff',10);\n  g.save();g.setLineDash([16,20]);path('M170 1180Q540 500 910 1180','','rgba(255,255,255,.95)',8);g.restore();\n  path('M170 1180Q540 900 910 1180','','#ff9d2e',10);\n  const q=lerp(.12,.62,io(p)),m=1-q;\n  const sx=m*m*170+2*m*q*540+q*q*910,sy=m*m*1180+2*m*q*900+q*q*1180;\n  rr(120,1180,840,80,20,'#f4f8ff','#c4d4ee',6);\n  g.save();g.globalAlpha*=.55+.1*Math.sin(t*4);path(`M${sx-18} ${sy}L${sx+18} ${sy}L900 1195L520 1195Z`,'#ffe680');g.restore();\n  g.save();g.globalAlpha*=.8;g.beginPath();g.ellipse(710,1198,190,17,0,0,TAU);g.fillStyle='#ffd84d';g.fill();g.restore();\n  path('M380 1190L130 1222L170 1238L420 1198Z','rgba(50,70,120,.35)');\n  circle(400,1080,34,'#ffd9b8');rr(368,1112,64,80,24,'#e8505b');path('M366 1070Q400 1020 434 1070Z','#3f6fd1');\n  circle(389,1082,5,'#402416');circle(413,1082,5,'#402416');\n  sun(sx,sy,55,t);\n  const d=io(ramp(u,.5,1.8)),w=lerp(.62,.4,d);\n  rr(130,1320,820,110,55,'#26346b','#fff',8);\n  rr(138,1328,804*w,94,47,'#ffd44d');\n  sun(195,1375,27,t);\n  circle(875,1375,32,'#fff4c2');circle(890,1364,28,'#26346b');\n  label('낮',138+804*w/2+20,1378,52,'#4a3400');label('밤',lerp(138+804*w,942,.45),1378,52,'#fff');\n },\n (u,p,t)=>{\n  const o=io(ramp(u,.5,1.8));\n  rr(100,670,880,780,44,'#f6dfc4','#c99f78',9);\n  rr(100,1290,880,160,30,'#b9825a','#8a5a38',7);\n  rr(270,790,540,435,20,'#aadcff');\n  sun(660,900,55,t);\n  path('M274 1155Q390 1085 500 1155Q650 1095 806 1165L806 1221L274 1221Z','#fff');\n  rr(270,790,540,435,20,'','#fff',20);path('M540 790L540 1225M270 1010L810 1010','','#fff',14);\n  g.save();g.globalAlpha*=o*(.6+.08*Math.sin(t*3));path('M300 1205L780 1205L690 1440L130 1440Z','#ffe58a');g.restore();\n  const w=lerp(285,85,o),s=Math.sin(t*2.5)*8;\n  [[245,1],[835,-1]].forEach(([x,d])=>{\n   path(`M${x} 775L${x+d*w} 775Q${x+d*(w-20)} 1010 ${x+d*(w+s)} 1250L${x} 1250Z`,'#e8707a','#a8404e',7);\n   for(let k=1;k<3;k++)path(`M${x+d*w*k/3} 785Q${x+d*(w*k/3-14)} 1010 ${x+d*(w*k/3+s*.5)} 1240`,'','#c4505e',6)});\n  rr(210,755,660,30,15,'#7a4a2a');\n  // 글자는 커튼봉 위쪽에 따로 둔 이름표에\n  rr(410,682,260,60,30,'#fff','#c99f78',5);\n  label('남쪽 창',540,714,44,'#5a3214');\n  const b=Math.sin(t*2.4)*5;\n  dot(WARMG,430,1340,190,o*.6);\n  path('M540 1370Q640 1380 620 1300','','#e99a45',34);\n  g.save();g.translate(460,1355);g.scale(1,1+b*.006);g.beginPath();g.ellipse(0,0,135,72,0,0,TAU);g.fillStyle='#f5ad55';g.fill();g.restore();\n  path('M300 1285L310 1205L355 1250ZM385 1250L435 1205L440 1290Z','#f5ad55','#c87a2c',6);\n  circle(370,1310+b,78,'#f9bd6c');\n  path(`M330 ${1300+b}Q345 ${1286+b} 360 ${1300+b}M385 ${1300+b}Q400 ${1286+b} 415 ${1300+b}M352 ${1335+b}Q362 ${1348+b} 372 ${1335+b}Q382 ${1348+b} 392 ${1335+b}`,'','#5a3214',7);\n  circle(320,1332+b,13,'#ff8f8f',.8);circle(424,1332+b,13,'#ff8f8f',.8);\n  g.save();g.globalAlpha*=o;thermo(900,1240,lerp(.3,.72,ramp(u,1.2,3)));g.restore();\n }\n];\nconst SFX=[[0,.2,'air',1.4],[0,1.7,'drop'],[1,.3,'drop'],[1,.8,'drop'],[1,1.8,'bell',84],[2,.5,'air',1],[2,1.4,'bell',88],[3,.2,'hum',1.5],[3,1.2,'drop'],[4,.5,'air',1.4],[5,.6,'air',1.2],[5,1.8,'bell',91]];\n"
+}
