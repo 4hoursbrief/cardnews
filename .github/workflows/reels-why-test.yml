@@ -1,0 +1,55 @@
+name: 광고 왜 형식 시험 (게시 안 함)
+
+# 손으로만 실행. 영상 1편을 만들어 preview/why-<번호> 브랜치에 올림. 인스타 게시·게시 기록·링크 페이지는 건드리지 않음.
+on:
+  workflow_dispatch:
+    inputs:
+      theme:
+        description: "상품 주제 키 (비우면 차례대로)"
+        default: ""
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: reels-why-test
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      TZ: Asia/Seoul
+      KNOWLEDGE_VOICE: ${{ vars.KNOWLEDGE_VOICE || 'F1' }}
+      KNOWLEDGE_MODEL: ${{ vars.KNOWLEDGE_MODEL }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 설치
+        run: |
+          pip install -r requirements.txt
+          python -m playwright install --with-deps chromium
+          sudo apt-get update >/dev/null && sudo apt-get install -y fonts-noto-cjk ffmpeg >/dev/null
+          npm install -g @anthropic-ai/claude-code
+
+      - name: 시험 영상 만들기
+        env:
+          COUPANG_ACCESS_KEY: ${{ secrets.COUPANG_ACCESS_KEY }}
+          COUPANG_SECRET_KEY: ${{ secrets.COUPANG_SECRET_KEY }}
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          THEME: ${{ inputs.theme }}
+        run: python reels/why.py
+
+      - name: 시험 영상 보관 (미리보기 브랜치)
+        run: |
+          mkdir -p "$RUNNER_TEMP/preview" && cp reels/out/why/sample.* "$RUNNER_TEMP/preview/"
+          cd "$RUNNER_TEMP/preview"
+          git init -q && git config user.name "cardnews-bot" && git config user.email "cardnews-bot@users.noreply.github.com"
+          git add sample.mp4 sample.json && git commit -qm "광고 시험 영상 ${GITHUB_RUN_NUMBER}"
+          git push -q "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:refs/heads/preview/why-${GITHUB_RUN_NUMBER}"
