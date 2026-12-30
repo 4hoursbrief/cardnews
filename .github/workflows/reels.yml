@@ -55,15 +55,15 @@ jobs:
           pip install "supertonic>=1.3" || echo "::warning::AI 음성 설치 실패 (기존 방식으로 만듭니다)"
           python -m playwright install --with-deps chromium
           echo "글꼴·ffmpeg 설치"
+          apt() { sudo env DEBIAN_FRONTEND=noninteractive timeout "$1" apt-get -o DPkg::Lock::Timeout=120 -o Acquire::http::Timeout=30 -o Acquire::Retries=3 "${@:2}"; }
           ok=0
-          for i in 1 2 3; do
-            if sudo -E timeout 240 apt-get -o DPkg::Lock::Timeout=120 -o Acquire::http::Timeout=30 -o Acquire::Retries=3 install -y --no-install-recommends fonts-noto-cjk fonts-noto-cjk-extra ffmpeg >/dev/null; then ok=1; break; fi
-            echo "글꼴 설치 재시도 $i"; sudo timeout 120 apt-get update >/dev/null || true
+          for i in 1 2; do
+            if apt 420 install -y --no-install-recommends fonts-noto-cjk ffmpeg >/dev/null; then ok=1; break; fi
+            echo "설치 재시도 $i"; sudo timeout 120 dpkg --configure -a >/dev/null || true; apt 120 update >/dev/null || true
           done
-          if [ $ok = 0 ]; then
-            echo "굵은 글꼴 없이 설치"
-            sudo -E timeout 240 apt-get -o DPkg::Lock::Timeout=120 install -y --no-install-recommends fonts-noto-cjk ffmpeg >/dev/null
-          fi
+          [ $ok = 1 ] || { echo "::error::글꼴·ffmpeg 설치 실패"; exit 1; }
+          # 아주 굵은 글꼴은 있으면 좋은 것: 오래 걸리면 없이 진행
+          apt 150 install -y --no-install-recommends fonts-noto-cjk-extra >/dev/null || echo "굵은 글꼴 없이 진행"
           echo "Claude CLI 설치"
           timeout 300 npm install -g @anthropic-ai/claude-code
           echo "설치 끝"
