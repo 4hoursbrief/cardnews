@@ -12,8 +12,10 @@ import html
 import json
 import os
 import re
+import signal
 import subprocess
 import sys
+import tempfile
 import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -159,13 +161,14 @@ def write_script(theme: dict, product: dict) -> dict:
             else f"{say(0)}\n{say(1)}\n{say(6)}도 잊지 마세요.", "hashtags": []}
 
 
-def build_caption(no: int, name: str, body: str, tags: list[str], virtual: bool = False) -> str:
+def build_caption(no: int, name: str, body: str, tags: list[str], virtual: bool = False, voice: bool = False) -> str:
     tags = [t for t in tags if isinstance(t, str) and re.fullmatch(r"#[가-힣A-Za-z0-9_]{1,20}", t) and not any(w in t for w in BAN)]
     tags = list(dict.fromkeys(tags + ["#쿠팡추천", "#생활꿀템", "#꿀템추천"]))[:5]
     head = f"{AD}\n{VIRTUAL}" if virtual else AD
     pic = "사진" if virtual else "그림"
+    made = "그림·대본이고, 내레이션은 AI 음성(Supertonic)이에요." if voice else f"{pic}과 대본이에요."
     return (f"{head}\n\n{body.strip()}\n\n제품: {name}\n댓글에 '링크'라고 남겨 주시면 DM으로 보내드려요.\n프로필 링크 {no}번에서도 볼 수 있어요.\n\n"
-            f"AI로 만든 {pic}과 대본이에요. 구매 전 상품 페이지를 꼭 확인하세요.\n\n{' '.join(tags)}")[:2200]
+            f"AI로 만든 {made} 구매 전 상품 페이지를 꼭 확인하세요.\n\n{' '.join(tags)}")[:2200]
 
 
 # ---------- 영상 ----------
@@ -333,6 +336,34 @@ def next_theme(history: list[dict]) -> list[dict]:
     return sorted(pool, key=lambda t: (t["cat"] in recent, last.get(t["key"], -1)))
 
 
+WHY_LIMIT = 18 * 60  # 초. 넘으면 기존 방식으로
+
+
+def why_video(theme: dict, product: dict, video: Path) -> tuple[str, list] | None:
+    """'왜?' 형식(궁금증 설명 + 마지막에 실제 상품 사진)으로 만든다. 실패하거나 오래 걸리면 None → 기존 방식."""
+    with tempfile.TemporaryDirectory() as tmp:
+        job = Path(tmp) / "job.json"
+        job.write_text(json.dumps({"theme": theme["key"], "product": product}, ensure_ascii=False), "utf-8")
+        env = {k: v for k, v in os.environ.items() if not k.startswith(("COUPANG_", "IG_", "CLOUDFLARE_"))}
+        p = subprocess.Popen([sys.executable, str(HERE / "why.py"), str(job), tmp], env=env, start_new_session=True)
+        try:
+            code = p.wait(timeout=WHY_LIMIT)
+        except subprocess.TimeoutExpired:
+            os.killpg(p.pid, signal.SIGKILL)
+            p.wait()
+            code = "시간 초과"
+        try:
+            if code:
+                raise RuntimeError(f"why.py 종료: {code}")
+            d = json.loads((Path(tmp) / "sample.json").read_text("utf-8"))
+            check_video(Path(tmp) / "sample.mp4")
+            video.write_bytes((Path(tmp) / "sample.mp4").read_bytes())
+            return d["body"], d["hashtags"]
+        except (Exception, SystemExit) as e:  # noqa: BLE001 - 새 형식이 안 되면 기존 방식으로
+            print("::warning::'왜?' 형식을 만들지 못해 기존 방식으로 만듭니다:", str(e)[:200])
+            return None
+
+
 def cmd_generate() -> None:
     import drawn
 
@@ -351,6 +382,7 @@ def cmd_generate() -> None:
     job = next((q for q in ready if q["id"] not in used and (READY / q["file"]).exists()), None)
     virtual = False  # 실사 AI 인물이 나오는 영상이면 게시글에 표시
     style = None  # 코드로 그린 방식(b·c·e)으로 만들었으면 기록
+    why = None  # '왜?' 형식으로 만들었으면 (본문, 해시태그)
     if job:
         print("미리 만든 릴스 사용:", job["file"])
         video.write_bytes((READY / job["file"]).read_bytes())
@@ -370,7 +402,11 @@ def cmd_generate() -> None:
             print("::warning::조건에 맞는 상품이 없어 이번 회차는 건너뜁니다.")
             return
         print("상품:", product["name"], "/ 주제:", theme["name"], theme["cat"])
-        if theme.get("story"):
+        if theme.get("story") and os.environ.get("AD_FORMAT", "why") == "why":
+            why = why_video(theme, product, video)
+        if why:
+            body, tags = why
+        elif theme.get("story"):
             style = drawn.style_for(theme["key"], history)
             if style:
                 try:
@@ -391,12 +427,15 @@ def cmd_generate() -> None:
             item["thumb_ms"] = 1500  # 대표사진: 상품과 자막이 보이는 첫 컷 (확대 장면 다음)
         if style:
             item["style"] = style
+        if why:
+            item["format"] = "why"
+            item["thumb_ms"] = 1000  # 대표사진: 질문 자막이 있는 첫 장면
 
     if not ok_link(item["link"]):
         raise SystemExit("파트너스 링크 형식이 아니어서 멈춥니다.")
     check_video(video)
     item["no"] = no
-    item["caption"] = build_caption(no, item["name"], body, tags, virtual)
+    item["caption"] = build_caption(no, item["name"], body, tags, virtual, voice=bool(why))
     (OUT / "job.json").write_text(json.dumps(item, ensure_ascii=False, indent=1), "utf-8")
     build_page(history + [item])
     print(item["caption"])
@@ -449,7 +488,7 @@ def cmd_publish() -> None:
     ig._wait_ready(c["id"], tries=72)
     media_id = ig._post(f"{user}/media_publish", {"creation_id": c["id"]})["id"]
     history = load()
-    history.append({k: job[k] for k in ("no", "id", "name", "link", "theme", "theme_name")} | {"cat": job.get("cat", "")} | ({"style": job["style"]} if job.get("style") else {}) | {"media_id": media_id, "published": now().isoformat()})
+    history.append({k: job[k] for k in ("no", "id", "name", "link", "theme", "theme_name")} | {"cat": job.get("cat", "")} | ({"style": job["style"]} if job.get("style") else {}) | ({"format": job["format"]} if job.get("format") else {}) | {"media_id": media_id, "published": now().isoformat()})
     STATE.parent.mkdir(exist_ok=True)
     STATE.write_text(json.dumps(history, ensure_ascii=False, indent=1), "utf-8")
     print("게시 완료, media id:", media_id)

@@ -1,10 +1,11 @@
-""" '왜?' 형식 광고 릴스 시험 제작. 게시하지 않고, 게시 기록(state)과 링크 페이지도 바꾸지 않는다.
+""" '왜?' 형식 광고 릴스 만들기. 이 파일은 영상만 만들고, 게시·게시 기록·링크 페이지는 run.py 가 맡는다.
 
 상품 고르기(쿠팡) → 대본(검색으로 사실 확인) → 장면 1~5 그림 코드(AI) + 장면 6 실제 상품 대표사진(고정 틀)
-→ AI 음성 영상. 결과: reels/out/why/sample.mp4, sample.json
+→ AI 음성 영상.
 
-python reels/why.py            # 주제는 차례대로
-THEME=lint python reels/why.py # 주제 지정
+python reels/why.py                  # 시험: 상품을 골라 reels/out/why/ 에 만듦 (게시 안 함)
+THEME=lint python reels/why.py       # 시험: 주제 지정
+python reels/why.py job.json 폴더    # run.py 가 고른 상품으로 만듦
 """
 from __future__ import annotations
 
@@ -33,6 +34,8 @@ WRITE = """너는 인스타그램 광고 릴스 작가다. 광고지만 앞부�
 규칙:
 - 장면 1~5만 쓴다. 6번째 상품 장면은 틀이 따로 만든다.
 - 1번은 이 상품 종류가 쓰이는 상황에서 누구나 궁금해할 '왜 ~일까요?' 질문. 2~3번은 그 원리를 한 단계씩, 4~5번은 상품 없이도 바로 써먹는 관리·생활 팁.
+- 1번 질문은 이 상품 종류가 필요해지는 바로 그 상황의 현상이어야 한다. 2~5번도 그 상황 안에서 이어 간다. 마지막에 '{category}' 소개를 보고 '아, 그래서' 하게 되어야 한다.
+  (좋은 예: 보풀제거기 → 니트에 보풀이 생기는 까닭, 멀티탭 정리함 → 책상 밑 전선 둘레에 먼지가 쌓이는 까닭. 나쁜 예: 멀티탭 정리함 → 충전기가 따뜻해지는 까닭)
 - 교과서·공공기관·백과사전에 그대로 나오는 쉽고 널리 알려진 원리를 고른다(마찰, 정전기, 먼지, 물, 열, 공기 같은 것). 특정 연구 한두 편에만 기대는 설명, 모형·가설, 뜻밖의 흥미 위주 주장은 쓰지 않는다.
 - WebSearch로 사실을 확인하고 쓴다. 믿을 만한 출처(공공기관·대학·백과사전·과학 매체·주요 언론) 2곳 이상에서 일치하는 내용만 쓴다.
 - 장면 1~5와 post_body 에는 상품명·브랜드·가격·구매 권유를 넣지 않는다. 상품의 성능을 암시하는 말, 질병·건강 효과, 안전 보장, 후기·체험담, 순위도 쓰지 않는다.
@@ -130,6 +133,8 @@ def script_problems(s: dict) -> list[str]:
 
 def write_script(category: str, product: str) -> dict:
     base = WRITE.format(category=category, ban=", ".join(run.BAN), product=re.sub(r"[<>]", "", product))
+    check = (f"{make.CHECK}\n추가로, 이 영상의 마지막 장면은 '{category}' 소개다. "
+             "1번 질문과 2~5번 내용이 그 상품을 쓰는 상황과 바로 이어지지 않으면 ok=false.")
     prompt = base
     for attempt in range(5):
         script, problems = {}, []
@@ -137,7 +142,7 @@ def write_script(category: str, product: str) -> dict:
             script = make.as_json(make.claude(prompt, web=True))
             problems = script_problems(script)
             if not problems:
-                verdict = make.as_json(make.claude(f"{make.CHECK}\n\n{json.dumps(script, ensure_ascii=False)}", web=True))
+                verdict = make.as_json(make.claude(f"{check}\n\n{json.dumps(script, ensure_ascii=False)}", web=True))
                 if verdict.get("ok") is True:
                     return script
                 problems = verdict.get("problems") or ["사실 확인 실패"]
@@ -203,12 +208,8 @@ def pick(history: list[dict]) -> tuple[dict, dict]:
     raise SystemExit("조건에 맞는 상품이 없습니다.")
 
 
-def main() -> None:
-    history = run.load()
-    theme, product = pick(history)
-    for key in ("COUPANG_ACCESS_KEY", "COUPANG_SECRET_KEY"):  # AI 호출에는 넘기지 않음
-        os.environ.pop(key, None)
-    print("상품:", product["name"], "/ 주제:", theme["name"])
+def make_video(theme: dict, product: dict, history: list[dict], out_dir: Path) -> None:
+    """out_dir 에 sample.mp4, sample.json 을 만든다. 점검을 통과하지 못하면 SystemExit."""
     photo = drawn.fetch_photo(product["image"])
     if not photo:
         raise SystemExit("실제 상품 대표사진을 받지 못해 멈춥니다.")
@@ -232,14 +233,30 @@ def main() -> None:
     code = draw_code(category, script, data, product_js)
 
     no = max((h["no"] for h in history), default=0) + 1
-    post = run.build_caption(no, product["name"], f"{script['narration'][0]}\n{script['post_body']}",
-                             (script.get("hashtags") or []) + run.STORY_TAGS.get(theme["cat"], []))
-    post = post.replace("AI로 만든 그림과 대본이에요.", "AI로 만든 그림·대본이고, 내레이션은 AI 음성(Supertonic)이에요.")
-    OUT.mkdir(parents=True, exist_ok=True)
+    body = f"{script['narration'][0]}\n{script['post_body']}"
+    hashtags = (script.get("hashtags") or []) + run.STORY_TAGS.get(theme["cat"], [])
+    post = run.build_caption(no, product["name"], body, hashtags, voice=True)
+    out_dir.mkdir(parents=True, exist_ok=True)
     recipe = {"theme": theme["key"], "product": product, "narration": narration, "captions": captions, "tags": tags,
-              "sources": script["sources"], "post": post, "code": code}
-    (OUT / "sample.json").write_text(json.dumps(recipe, ensure_ascii=False, indent=1), "utf-8")
-    build.build(OUT / "sample.json", OUT / "sample.mp4")
+              "sources": script["sources"], "body": body, "hashtags": hashtags, "post": post, "code": code}
+    (out_dir / "sample.json").write_text(json.dumps(recipe, ensure_ascii=False, indent=1), "utf-8")
+    build.build(out_dir / "sample.json", out_dir / "sample.mp4")
+
+
+def main() -> None:
+    history = run.load()
+    if len(sys.argv) == 3:  # run.py 가 고른 상품
+        from stories import STORIES
+
+        job = json.loads(Path(sys.argv[1]).read_text("utf-8"))
+        theme = next(t for t in STORIES if t["key"] == job["theme"])
+        make_video(theme, job["product"], history, Path(sys.argv[2]))
+        return
+    theme, product = pick(history)
+    for key in ("COUPANG_ACCESS_KEY", "COUPANG_SECRET_KEY"):  # AI 호출에는 넘기지 않음
+        os.environ.pop(key, None)
+    print("상품:", product["name"], "/ 주제:", theme["name"])
+    make_video(theme, product, history, OUT)
 
 
 if __name__ == "__main__":
