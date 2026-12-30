@@ -1,0 +1,59 @@
+{
+ "topic": "눈길에 소금을 뿌리면 왜 얼음이 녹을까요?",
+ "narration": [
+  "눈길에 소금을 뿌리면 왜 녹을까요?",
+  "소금은 먼저 얼음 겉의 얇은 물막에 녹아요.",
+  "녹은 소금은 물이 어는 걸 방해해요.",
+  "그래서 0도보다 추워도 물로 남을 수 있어요.",
+  "얼음은 계속 녹는데 덜 얼어서 점점 줄어요.",
+  "강추위엔 효과가 떨어지니 조심히 걸어요."
+ ],
+ "captions": [
+  [
+   "눈길에 소금",
+   "왜 녹을까요?"
+  ],
+  [
+   "소금이 얼음 겉",
+   "물막에 녹아요"
+  ],
+  [
+   "녹은 소금이",
+   "어는 걸 방해해요"
+  ],
+  [
+   "0도 아래에서도",
+   "물일 수 있어요"
+  ],
+  [
+   "덜 어니까",
+   "얼음이 줄어요"
+  ],
+  [
+   "강추위엔 약하니",
+   "조심히 걸어요"
+  ]
+ ],
+ "tags": [
+  "눈길",
+  "얇은 물막",
+  "방해꾼",
+  "어는점",
+  "얼음 감소",
+  "미끄럼 주의"
+ ],
+ "post_caption": "눈길에 뿌리는 소금, 열로 녹이는 걸까요? 🧂 비밀은 '어는점'에 있어요. 아주 추운 날엔 소금을 뿌린 길도 미끄러울 수 있으니 조심하세요!",
+ "hashtags": [
+  "#생활과학",
+  "#과학상식",
+  "#겨울",
+  "#눈길",
+  "#어는점내림"
+ ],
+ "sources": [
+  "https://www.pbs.org/newshour/science/why-does-salt-melt-road-ice",
+  "https://www.scientificamerican.com/article/salt-doesnt-melt-ice-heres-how-it-makes-winter-streets-safer/",
+  "https://physicsworld.com/a/a-salty-safety-solution/"
+ ],
+ "code": "// 눈길에 소금을 뿌리면 왜 얼음이 녹을까?\nconst BG=[[16,28,62],[84,126,178],[176,204,232]];\nconst FX='snow';\n\nfunction salt(x,y,s,rot=0,face=0){g.save();g.translate(x,y);g.rotate(rot);g.scale(s,s);\n rr(-34,-34,68,68,14,'#ffffff','#8fa3c4',6);path('M-22 -22L2 -22M-22 -22L-22 -2','','#cfe0ff',6);\n if(face){circle(-13,0,6,'#27324f');circle(13,0,6,'#27324f');\n  if(face>1){path('M-24 -16L-5 -8M24 -16L5 -8','','#27324f',6);path('M-10 20Q0 12 10 20','','#27324f',5)}\n  else path('M-10 14Q0 23 10 14','','#27324f',5)}\n g.restore()}\n\nfunction drop(x,y,s,mood=0,a=1){if(a<=0||s<=0)return;g.save();g.globalAlpha*=a;g.translate(x,y);g.scale(s,s);\n path('M0 -68C18 -32 48 -6 48 22C48 50 26 68 0 68C-26 68 -48 50 -48 22C-48 -6 -18 -32 0 -68Z','#7ccbff','#2f86cc',6);\n circle(-16,16,7,'#14304f');circle(16,16,7,'#14304f');\n if(mood===1)circle(0,38,8,'#14304f');else path('M-13 33Q0 47 13 33','','#14304f',5);\n circle(-22,-6,8,'#ffffff',.8);g.restore()}\n\nfunction thermo(x,y,level,zero){g.save();g.translate(x,y);\n rr(-42,-280,84,500,42,'#f4f8ff','#526a94',9);circle(0,230,76,'#f4f8ff');ring(0,230,76,'#526a94',9);\n circle(0,230,54,'#4c8dff');const h=lerp(30,430,level);rr(-20,200-h,40,h+20,18,'#4c8dff');\n for(let i=0;i<8;i++)path(`M48 ${-230+i*55}L72 ${-230+i*55}`,'','#e8f0ff',6);\n if(zero){path('M-70 -65L85 -65','','#ff6b6b',10);label('0°',145,-65,62,'#ffffff')}\n g.restore()}\n\nfunction road(){path('M90 1310Q300 1270 540 1300T990 1295L990 1440Q990 1460 970 1460L110 1460Q90 1460 90 1440Z','#56627c','#333d55',8);\n path('M90 1310Q300 1270 540 1300T990 1295L990 1350Q760 1370 540 1350T90 1365Z','#eef7ff','#a9c8e8',6);\n for(let i=0;i<4;i++)rr(150+i*230,1410,110,18,9,'#ffd966')}\n\nfunction iceBlock(x,y,w,h){rr(x-w/2,y-h/2,w,h,Math.min(50,h/3),'#c5ecff','#6fb4e4',10);\n path(`M${x-w*.36} ${y-h*.25}L${x-w*.18} ${y-h*.36}M${x-w*.36} ${y-h*.02}L${x-w*.05} ${y-h*.34}`,'','rgba(255,255,255,.9)',12)}\n\nconst FALL=Array.from({length:22},()=>[rnd(),rnd(),rnd()*6]);\n\nconst SCENES=[\n (u,p,t)=>{road();\n  [330,540,760].forEach((x,i)=>{const m=out(ramp(u,1+i*.35,2.4+i*.35));if(m>0){g.save();g.translate(x,1325);g.scale(m,m*.28);circle(0,0,105,'#6fc3f5');circle(-25,-20,35,'#d5f1ff');g.restore()}});\n  const sx=540+Math.sin(t*1.4)*190;\n  FALL.forEach(([a,b,c],i)=>{const q=(t*.8+a)%1;salt(sx-90+(b-.5)*200*q,880+q*430,.3+b*.15,c+t*3,0)});\n  g.save();g.translate(sx,780);g.rotate(Math.PI+Math.sin(t*9)*.18);\n  rr(-90,-100,180,210,40,'#ffb45c','#b86a24',9);rr(-78,-130,156,52,16,'#dfe7f2','#7d8ca8',8);\n  [-36,0,36].forEach(k=>circle(k,-106,9,'#4a5670'));salt(0,20,1.3,Math.PI,1);g.restore();\n  const q=back(ramp(u,.5,1.1));if(q>0){g.save();g.translate(870,860+Math.sin(t*3)*12);g.scale(q,q);\n   path('M-50 -55C-45 -125 70 -120 60 -45C55 0 0 0 0 50','','#ffffff',34);circle(0,108,22,'#ffffff');g.restore()}},\n\n (u,p,t)=>{iceBlock(540,1310,840,260);\n  let d=`M120 1190`;for(let x=120;x<=960;x+=40)d+=`L${x} ${1165+Math.sin(x*.03+t*4)*9}`;\n  path(d+'L960 1205L120 1205Z','rgba(70,170,250,.85)','#e4f6ff',7);\n  [260,450,650,820].forEach((x,i)=>{const s=(u+i*.55)%2.4,fall=io(ramp(s,0,1)),melt=ramp(s,1,2);\n   if(melt<1)salt(x,lerp(720,1165,fall),1.15*(1-melt),s*2*(1-fall),1);\n   if(melt>0)for(let k=0;k<6;k++){const a=k*TAU/6+t;circle(x+Math.cos(a)*melt*85,1183+Math.sin(a)*melt*22,11,'#ffffff',1-melt*.6)}});\n  const a=Math.sin(t*5)*12;\n  path(`M880 ${930+a}L880 ${1100+a}M845 ${1062+a}L880 ${1105+a}L915 ${1062+a}`,'','#ffe066',18)},\n\n (u,p,t)=>lens(out(ramp(u,0,.5)),1,()=>{\n  for(let r=0;r<2;r++)for(let i=0;i<7-r;i++){const x=-270+i*90+r*45,y=250-r*80;\n   path(`M${x} ${y-48}L${x+43} ${y-24}L${x+43} ${y+24}L${x} ${y+48}L${x-43} ${y+24}L${x-43} ${y-24}Z`,'#c5ecff','#5fa8dc',7)}\n  [-210,0,210].forEach((x,i)=>{const q=(t*.55+i*.33)%1,down=q<.5,k=down?io(q*2):io((q-.5)*2);\n   const y=down?lerp(-290,-40,k):lerp(-40,-270,k),dx=down?0:k*(i<1?-80:80);\n   drop(x+dx,y,1,down?0:1);\n   salt(x+Math.sin(t*3+i)*20,70,1.35,Math.sin(t*6+i)*.12,2);\n   if(q>.45&&q<.65){const s=(q-.45)*5;ring(x,20,30+s*70,'#ffe066',10,1-s)}})},'rgba(30,60,110,.85)'),\n\n (u,p,t)=>{const lv=lerp(.8,.3,io(ramp(u,.2,2.2)));thermo(260,1070,lv,true);\n  const bob=Math.sin(t*3)*16;\n  g.save();g.translate(700,1340);g.scale(1+Math.sin(t*3)*.05,.22);circle(0,0,230,'#4aa8ee');circle(-60,-40,80,'#a9ddff');g.restore();\n  drop(700,1100+bob,3.1,0);\n  salt(610,1180+bob,.6,t,1);salt(795,1165+bob,.55,-t*1.3,1);salt(705,1245+bob,.45,t*.7,1);\n  for(let i=0;i<8;i++){const q=(t*.25+i*.125)%1;g.save();g.globalAlpha*=span(q,0,1,.2);g.translate(500+(i*137)%440,690+q*360);g.rotate(t+i);g.drawImage(FLAKE,-28,-28,56,56);g.restore()}\n  const m=back(ramp(u,1.6,2.1));if(m>0){g.save();g.translate(860,850);g.scale(m,m);circle(0,0,88,'#ffffff');ring(0,0,88,'#2f86cc',10);label('-5°',0,0,70,'#1d3b70');g.restore()}},\n\n (u,p,t)=>{const k=io(ramp(p,0,.95)),w=lerp(620,250,k),h=lerp(440,170,k),base=1330;\n  g.save();g.translate(540,1350);g.scale(1,.18);circle(0,0,lerp(220,440,k),'#4aa8ee');circle(-80,-60,lerp(70,150,k),'#a9ddff',.7);g.restore();\n  iceBlock(540,base-h/2,w,h);\n  const fy=base-h*.45;\n  circle(540-w*.14,fy,13,'#24476e');circle(540+w*.14,fy,13,'#24476e');path(`M510 ${fy+48}Q540 ${fy+22} 570 ${fy+48}`,'','#24476e',8);\n  for(let i=0;i<8;i++){const q=(t*.6+i/8)%1,side=i%2?1:-1;\n   drop(540+side*(w/2+q*170),base-h*.7-Math.sin(q*Math.PI)*170+q*h*.7,.65,0,1-ramp(q,.8,1))}\n  const q=(t*.3)%1;drop(540,lerp(690,base-h-45,io(q)),.6,1,1-ramp(q,.75,1));\n  salt(540-w*.3,base-h-22,.7,Math.sin(t*5)*.15,1);salt(540+w*.3,base-h-22,.7,-Math.sin(t*5)*.15,1)},\n\n (u,p,t)=>{road();thermo(215,1030,lerp(.35,.04,io(ramp(u,0,1.5))),false);label('-20°',215,690,64,'#ffffff');\n  [[380,1.2],[850,-.8],[915,.5]].forEach(([x,r],i)=>salt(x+Math.sin(t*25+i)*3,1280,.75,r*.2,2));\n  const x=lerp(760,520,p),sw=Math.sin(t*5),step=Math.max(0,sw)*22,step2=Math.max(0,-sw)*22;\n  g.save();g.translate(x,1150);\n  rr(-90,135-step,80,40,20,'#ffab3d','#b86a14',6);rr(10,135-step2,80,40,20,'#ffab3d','#b86a14',6);\n  g.translate(0,150);g.rotate(sw*.09);g.translate(0,-150);\n  path('M-120 -20Q-220 40 -205 80Q-160 80 -105 45Z','#2b3658','#151d35',7);path('M120 -20Q220 40 205 80Q160 80 105 45Z','#2b3658','#151d35',7);\n  path('M0 -190C105 -190 135 -80 135 30C135 120 80 155 0 155C-80 155 -135 120 -135 30C-135 -80 -105 -190 0 -190Z','#2b3658','#151d35',9);\n  path('M0 -105C60 -145 110 -80 90 30C90 110 50 135 0 135C-50 135 -90 110 -90 30C-110 -80 -60 -145 0 -105Z','#ffffff');\n  circle(-38,-80,13,'#14203a');circle(38,-80,13,'#14203a');path('M-28 -50L28 -50L0 -18Z','#ffab3d','#b86a14',5);\n  rr(-105,-6,210,42,20,'#ef5b5b','#a82f2f',6);rr(45,20,44,90,18,'#ef5b5b','#a82f2f',6);g.restore();\n  const m=back(ramp(u,.5,1));if(m>0){g.save();g.translate(790,810);g.scale(m*(1+Math.sin(t*6)*.04),m*(1+Math.sin(t*6)*.04));\n   path('M0 -120L130 100L-130 100Z','#ffd43b','#7a5200',14);rr(-15,-50,30,85,14,'#3a2a00');circle(0,66,18,'#3a2a00');g.restore()}}\n];\n\nconst SFX=[[0,.3,'air',1.6],[0,1.3,'drop'],[1,.9,'drop'],[1,1.5,'drop'],[2,.9,'chop'],[2,2.1,'chop'],[3,.3,'air',1.4],[3,1.7,'bell',88],[4,.5,'drop'],[4,1.4,'drop'],[5,.6,'bell',84],[5,1.2,'chop']];\n"
+}
