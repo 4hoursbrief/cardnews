@@ -33,6 +33,7 @@ WRITE = """너는 인스타그램 광고 릴스 작가다. 광고지만 앞부�
 규칙:
 - 장면 1~5만 쓴다. 6번째 상품 장면은 틀이 따로 만든다.
 - 1번은 이 상품 종류가 쓰이는 상황에서 누구나 궁금해할 '왜 ~일까요?' 질문. 2~3번은 그 원리를 한 단계씩, 4~5번은 상품 없이도 바로 써먹는 관리·생활 팁.
+- 교과서·공공기관·백과사전에 그대로 나오는 쉽고 널리 알려진 원리를 고른다(마찰, 정전기, 먼지, 물, 열, 공기 같은 것). 특정 연구 한두 편에만 기대는 설명, 모형·가설, 뜻밖의 흥미 위주 주장은 쓰지 않는다.
 - WebSearch로 사실을 확인하고 쓴다. 믿을 만한 출처(공공기관·대학·백과사전·과학 매체·주요 언론) 2곳 이상에서 일치하는 내용만 쓴다.
 - 장면 1~5와 post_body 에는 상품명·브랜드·가격·구매 권유를 넣지 않는다. 상품의 성능을 암시하는 말, 질병·건강 효과, 안전 보장, 후기·체험담, 순위도 쓰지 않는다.
 - 다음 낱말은 어디에도 쓰지 않는다: {ban}
@@ -130,7 +131,7 @@ def script_problems(s: dict) -> list[str]:
 def write_script(category: str, product: str) -> dict:
     base = WRITE.format(category=category, ban=", ".join(run.BAN), product=re.sub(r"[<>]", "", product))
     prompt = base
-    for attempt in range(3):
+    for attempt in range(5):
         script, problems = {}, []
         try:
             script = make.as_json(make.claude(prompt, web=True))
@@ -144,7 +145,7 @@ def write_script(category: str, product: str) -> dict:
             problems = [f"JSON 형식 오류: {e}"]
         print(f"  대본 다시 쓰기({attempt + 1}):", "; ".join(map(str, problems))[:300])
         prompt = (f"{base}\n\n직전 대본:\n{json.dumps(script, ensure_ascii=False)}\n\n문제:\n- " + "\n- ".join(map(str, problems))
-                  + "\n문제를 고쳐 다시 써라.")
+                  + "\n문제를 고쳐라. 확인하기 어려운 주장이 문제라면 고치려 애쓰지 말고, 훨씬 쉬운 다른 질문으로 바꿔 처음부터 다시 써라.")
     raise SystemExit("대본이 점검을 통과하지 못했습니다.")
 
 
