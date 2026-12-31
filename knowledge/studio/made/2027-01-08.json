@@ -1,0 +1,60 @@
+{
+ "topic": "영하의 날씨에도 언 빨래가 마르는 이유는? 👕",
+ "narration": [
+  "영하의 날씨에 널어 둔 빨래, 마를까요?",
+  "젖은 옷의 물은 먼저 꽁꽁 얼어요.",
+  "그런데 얼음은 녹지 않고도 날아가요.",
+  "얼음이 바로 수증기가 되는 '승화'예요.",
+  "공기가 건조하고 바람이 불면 더 잘 돼요.",
+  "햇볕 들고 바람 통하는 곳에 널어 보세요."
+ ],
+ "captions": [
+  [
+   "영하에 넌 빨래",
+   "마를까요?"
+  ],
+  [
+   "젖은 옷의 물은",
+   "먼저 얼어요"
+  ],
+  [
+   "얼음은 안 녹고도",
+   "날아가요"
+  ],
+  [
+   "얼음이 수증기로",
+   "이게 '승화'"
+  ],
+  [
+   "건조한 바람이",
+   "승화를 도와요"
+  ],
+  [
+   "햇볕과 바람이",
+   "잘 드는 곳에!"
+  ]
+ ],
+ "tags": [
+  "언 빨래",
+  "꽁꽁",
+  "얼음",
+  "승화",
+  "건조·바람",
+  "널기 팁"
+ ],
+ "post_caption": "꽁꽁 언 빨래가 시간이 지나면 마르는 비밀, 바로 '승화'예요. 얼음이 물을 거치지 않고 수증기가 된답니다. 다만 속도는 느린 편이에요 ❄️",
+ "hashtags": [
+  "#생활과학",
+  "#과학상식",
+  "#승화",
+  "#겨울빨래",
+  "#지식쇼츠"
+ ],
+ "sources": [
+  "https://www.usgs.gov/water-science-school/science/sublimation-and-water-cycle",
+  "https://van.physics.illinois.edu/ask/listing/21301",
+  "https://sierraclub.org/sierra/you-can-line-dry-clothes-winter-freezing-laundry-sublimation",
+  "https://courses.lumenlearning.com/umes-cheminter/chapter/sublimation/"
+ ],
+ "code": "const BG=[[22,34,72],[112,162,208],[206,228,244]];\nconst FX='snow';\nconst PUFF=glow([235,248,255],96);\nconst SUNG=glow([255,205,90],200);\nconst SHIRT='M-70 -180C-40 -135 40 -135 70 -180L180 -135L240 -30L160 15L125 -40L125 200Q0 215 -125 200L-125 -40L-160 15L-240 -30L-180 -135Z';\n\nfunction face(x,y,s,mood){\n  g.save();g.translate(x,y);g.scale(s,s);\n  circle(-32,0,11,'#24365a');circle(32,0,11,'#24365a');\n  circle(-28,-4,4,'#fff');circle(36,-4,4,'#fff');\n  circle(-56,22,14,'#ff9fb0',.7);circle(56,22,14,'#ff9fb0',.7);\n  if(mood==='o') circle(0,28,12,'#24365a');\n  else if(mood==='cold') path('M-22 30L-11 22L0 30L11 22L22 30','','#24365a',7);\n  else path('M-20 20Q0 44 20 20','','#24365a',7);\n  g.restore();\n}\nfunction spark(x,y,s,a){\n  if(a<=0||s<=0)return;\n  g.save();g.globalAlpha*=a;g.translate(x,y);g.scale(s,s);\n  path('M0 -30Q4 -4 30 0Q4 4 0 30Q-4 4 -30 0Q-4 -4 0 -30Z','#ffffff','#8fcaf2',3);\n  g.restore();\n}\nfunction icicle(x,y,h){\n  if(h<=2)return;\n  path(`M${x-17} ${y}L${x+17} ${y}Q${x+5} ${y+h*.6} ${x} ${y+h}Q${x-5} ${y+h*.6} ${x-17} ${y}Z`,'#d8f2ff','#72b6e4',4);\n}\nfunction shirt(x,y,s,rot,fill,ice,mood){\n  g.save();g.translate(x,y-180*s);g.rotate(rot);g.translate(0,180*s);g.scale(s,s);\n  path(SHIRT,fill,'#2e4a78',9);\n  if(ice>0){\n    g.save();g.clip(new Path2D(SHIRT));\n    g.globalAlpha*=.82;\n    const top=lerp(230,-200,ice);\n    g.fillStyle='#d4efff';g.fillRect(-260,top,520,450);\n    g.restore();\n    path(SHIRT,'','#5e9fd6',9);\n    [-90,-35,30,90].forEach((k,i)=>icicle(k,204,(45+(i%2)*30)*ramp(ice,.55,1)));\n    spark(-80,90,.9,ramp(ice,.5,.9));spark(75,-60,.7,ramp(ice,.7,1));spark(180,-70,.5,ramp(ice,.8,1));\n  }\n  path('M-70 -180C-40 -135 40 -135 70 -180','','#2e4a78',9);\n  if(mood) face(0,20,1.1,mood);\n  g.restore();\n}\nfunction rope(y){\n  rr(112,y-60,30,1450-y,12,'#8a5f43','#543724',6);\n  rr(938,y-60,30,1450-y,12,'#8a5f43','#543724',6);\n  path(`M127 ${y-30}Q540 ${y+30} 953 ${y-30}`,'','#4a3b34',9);\n}\nfunction peg(x,y){rr(x-13,y-30,26,68,9,'#ffc456','#a8701f',5);}\nfunction ground(){\n  path('M90 1420C250 1370 390 1430 540 1405C720 1375 860 1420 990 1390L990 1460L90 1460Z','#f4faff','#b5d3ec',6);\n}\nfunction thermo(x,y,lv){\n  rr(x-30,y-170,60,300,30,'#ffffff','#2e4a78',8);\n  circle(x,y+140,55,'#ffffff');ring(x,y+140,55,'#2e4a78',8);\n  circle(x,y+140,38,'#3f93ee');\n  rr(x-13,y+125-250*lv,26,250*lv+10,10,'#3f93ee');\n  for(let i=0;i<5;i++) path(`M${x+40} ${y-120+i*48}L${x+65} ${y-120+i*48}`,'','#2e4a78',7);\n}\nfunction cube(x,y,s,mood){\n  if(s<=0)return;\n  g.save();g.translate(x,y);g.scale(s,s);\n  path('M-150 -100L-90 -160L170 -160L110 -100Z','#effbff','#4f97d0',9);\n  path('M110 -100L170 -160L170 90L110 150Z','#9fd2f4','#4f97d0',9);\n  rr(-150,-100,260,250,30,'#c6e9ff','#4f97d0',9);\n  path('M-118 -35Q-120 -70 -84 -74','','#ffffff',14);\n  face(-20,30,1.15,mood);\n  g.restore();\n}\nfunction mol(x,y,r,a,happy){\n  if(a<=0)return;\n  g.save();g.globalAlpha*=a;\n  dot(PUFF,x,y,r*2.1,.8);\n  circle(x,y,r,'#8fd0ff');ring(x,y,r,'#3f86c8',5);\n  circle(x-r*.3,y-r*.1,r*.11,'#1f3357');circle(x+r*.3,y-r*.1,r*.11,'#1f3357');\n  if(happy) path(`M${x-r*.25} ${y+r*.22}Q${x} ${y+r*.52} ${x+r*.25} ${y+r*.22}`,'','#1f3357',4);\n  g.restore();\n}\nfunction wind(x,y,w,a){\n  if(a<=0)return;\n  g.save();g.globalAlpha*=a;\n  const d=`M${x} ${y}C${x+w*.3} ${y-30} ${x+w*.6} ${y+30} ${x+w} ${y}C${x+w+60} ${y-20} ${x+w+40} ${y-75} ${x+w-5} ${y-50}`;\n  path(d,'','#4d86c0',20);path(d,'','#ffffff',11);\n  g.restore();\n}\nfunction sun(x,y,s,t){\n  dot(SUNG,x,y,240*s,.8);\n  g.save();g.translate(x,y);g.scale(s,s);\n  g.save();g.rotate(t*.4);\n  for(let i=0;i<10;i++){g.rotate(TAU/10);rr(-13,-165,26,58,13,'#ffc13d');}\n  g.restore();\n  circle(0,0,92,'#ffd84f');ring(0,0,92,'#e89b1c',8);\n  face(0,-8,1,'smile');\n  g.restore();\n}\nfunction drop(x,y,s){\n  g.save();g.translate(x,y);g.scale(s,s);\n  path('M0 -60C20 -24 42 -4 42 22C42 48 22 64 0 64C-22 64 -42 48 -42 22C-42 -4 -20 -24 0 -60Z','#63b7f5','#2b76b8',7);\n  g.restore();\n}\n\nconst SCENES=[\n(u,p,t)=>{\n  ground();rope(830);\n  const r=Math.sin(t*1.8)*.05;\n  shirt(430,830+180*.95,.95,r,'#ff8f83',.35,'cold');\n  g.save();g.translate(735,825);g.rotate(Math.sin(t*2.1+1)*.06);\n  rr(-80,0,160,300,18,'#ffd36b','#a8701f',8);\n  path('M-80 225L80 225M-80 255L80 255','','#fff4cf',14);\n  [-50,0,50].forEach((k,i)=>icicle(k,302,35+(i%2)*25));\n  g.restore();\n  peg(365,830);peg(495,830);peg(695,825);peg(775,822);\n  thermo(230,1220,lerp(.6,.2,io(ramp(u,.2,1.5))));\n  const q=out(ramp(u,.6,1.2));\n  if(q>0){g.save();g.globalAlpha*=q;\n    circle(800,1270+Math.sin(t*3)*14,92*q,'#ffffff');\n    label('?',800,1270+Math.sin(t*3)*14,130,'#2e4a78');g.restore();}\n},\n(u,p,t)=>{\n  ground();rope(790);\n  const ice=io(ramp(p,.2,.75));\n  const r=Math.sin(t*3)*.07*(1-ice);\n  shirt(540,790+180*1.45,1.45,r,'#4f8fd8',ice,ice>.5?'cold':'o');\n  peg(450,800);peg(630,800);\n  for(let i=0;i<5;i++){\n    const q=(t*.8+i*.23)%1;\n    g.save();g.globalAlpha*=(1-ice)*(1-ramp(q,.7,1));\n    drop(380+i*80,1335+q*90,.45);g.restore();\n  }\n  for(let i=0;i<8;i++){\n    const a=i*TAU/8+t*.3;\n    spark(540+Math.cos(a)*370,1070+Math.sin(a)*300,1+.3*Math.sin(t*4+i),ice);\n  }\n},\n(u,p,t)=>{\n  rr(140,1330,800,60,28,'#8fa8c8','#4a638a',8);\n  const k=io(ramp(p,.08,.98));\n  const s=lerp(1.45,.7,k);\n  g.save();g.setLineDash([22,20]);\n  rr(540-150*1.45,1330-250*1.45,260*1.45,250*1.45,44,'','rgba(255,255,255,.85)',7);\n  g.restore();\n  cube(540,1330-150*s,s,'smile');\n  for(let i=0;i<14;i++){\n    const q=(t*.45+i/14)%1;\n    const x=540+((i*97)%360-180)*s+Math.sin(t*2+i)*30;\n    const y=1330-270*s-q*330;\n    mol(x,Math.max(y,690),22+q*10,span(q,0,1,.2)*ramp(u,.2,.8),true);\n  }\n},\n(u,p,t)=>{\n  cube(285,1275,.85,'o');\n  dot(PUFF,770,850,210,.9);dot(PUFF,690,890,140,.8);dot(PUFF,860,890,140,.8);\n  for(let i=0;i<6;i++){\n    const a=i*TAU/6+t*.8;\n    mol(770+Math.cos(a)*115,860+Math.sin(a)*85,30,ramp(u,.3+i*.15,.8+i*.15),true);\n  }\n  const d=io(ramp(u,.3,1.3));\n  g.save();g.setLineDash([1200*d,1200]);\n  path('M250 1100C240 870 390 740 610 790','','#ffffff',44);\n  path('M250 1100C240 870 390 740 610 790','','#ff9d3c',26);\n  g.restore();\n  if(d>.95) path('M585 735L660 802L568 840Z','#ff9d3c','#ffffff',8);\n  for(let i=0;i<4;i++){\n    const q=(t*.6+i*.25)%1,m=1-q;\n    const x=m*m*m*250+3*m*m*q*240+3*m*q*q*390+q*q*q*610;\n    const y=m*m*m*1100+3*m*m*q*870+3*m*q*q*740+q*q*q*790;\n    mol(x,y,24,ramp(u,1.2,1.6)*span(q,0,1,.15),false);\n  }\n  const w=back(ramp(u,1.1,1.6));\n  if(w>0){\n    circle(745,1270,125*w,'#ffffff',.9);\n    drop(745,1268,1.3*w);\n    g.save();g.translate(745,1270);g.scale(w,w);\n    path('M-85 -85L85 85M85 -85L-85 85','','#ee4b55',26);\n    g.restore();\n  }\n},\n(u,p,t)=>{\n  ground();rope(850);\n  const r=-.2+Math.sin(t*5)*.09;\n  shirt(500,850+180*1.1,1.1,r,'#ff8f83',lerp(.9,.15,p),'smile');\n  peg(428,862);peg(572,862);\n  for(let i=0;i<4;i++){\n    const q=(t*.65+i*.27)%1;\n    wind(90+q*560,900+i*135,240,span(q,0,1,.2));\n  }\n  for(let i=0;i<12;i++){\n    const q=(t*.55+i/12)%1;\n    mol(600+q*350,960+(i*71)%330-q*140+Math.sin(t*4+i)*18,23,span(q,0,1,.2),true);\n  }\n  const k=back(ramp(u,.3,.9));\n  if(k>0){\n    g.save();g.translate(825,760);g.scale(k,k);\n    circle(0,0,95,'#ffffff');ring(0,0,95,'#e89b1c',9);\n    const D='M0 -68C24 -28 46 -6 46 20C46 48 26 66 0 66C-26 66 -46 48 -46 20C-46 -6 -24 -28 0 -68Z';\n    g.save();g.clip(new Path2D(D));g.fillStyle='#63b7f5';g.fillRect(-60,42+Math.sin(t*3)*4,120,60);g.restore();\n    path(D,'','#2b76b8',8);\n    g.restore();\n  }\n},\n(u,p,t)=>{\n  ground();rope(940);\n  sun(290,770,.75,t);\n  const a=Math.sin(t*3)*.09,b=Math.sin(t*3+1.3)*.09;\n  shirt(360,940+180*.85,.85,a-.05,'#ff8f83',0,'smile');\n  shirt(720,940+180*.85,.85,b-.05,'#7ed6b2',0,'smile');\n  peg(305,945);peg(415,952);peg(665,952);peg(775,945);\n  for(let i=0;i<3;i++){\n    const q=(t*.45+i*.33)%1;\n    wind(420+q*250,700+i*75,200,span(q,0,1,.25));\n  }\n  wind(90+((t*.5)%1)*600,1320,220,span((t*.5)%1,0,1,.25));\n  for(let i=0;i<7;i++){\n    spark(180+i*120,1070+((i*137)%260),.9+.4*Math.sin(t*5+i),.5+.5*Math.sin(t*3+i*2));\n  }\n  const k=back(ramp(u,.9,1.4));\n  if(k>0){\n    g.save();g.translate(540,1330);g.scale(k,k);\n    circle(0,0,78,'#3fbf72');ring(0,0,78,'#ffffff',10);\n    path('M-36 2L-10 30L40 -28','','#ffffff',18);\n    g.restore();\n  }\n}];\n\nconst SFX=[\n  [0,.2,'air',1.4],[0,.7,'drop'],\n  [1,.5,'drop'],[1,1.4,'bell',96],\n  [2,.4,'air',1.6],[2,1.5,'bell',88],\n  [3,.3,'air',1.0],[3,1.2,'zap'],[3,1.6,'drop'],\n  [4,.1,'air',2.0],[4,1.5,'air',1.4],\n  [5,.3,'air',1.2],[5,.9,'bell',91]\n];\n"
+}
